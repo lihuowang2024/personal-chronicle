@@ -1,12 +1,29 @@
+import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
+import Identities from "@/components/Identities";
 import Timeline from "@/components/Timeline";
+import Achievements from "@/components/Achievements";
 import { events, profile } from "@/data/events";
 
 export default function Home() {
   return (
     <main>
+      <Nav />
       <Hero />
-      <Timeline events={events} siteName={profile.title} />
+      <Identities />
+      <Timeline events={events} />
+      <Achievements />
+      <footer className="footer">
+        <div className="container">
+          <p>⬡ <span className="footer-sig">{profile.title}</span> · 由 {events.length} 段记忆组成</p>
+          <p style={{ marginTop: 6 }}>{profile.motto} — {profile.name}</p>
+          <div className="footer-links">
+            {profile.links.map((link) => (
+              <a key={link.label} href={link.url} target="_blank" rel="noreferrer">{link.label}</a>
+            ))}
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }
