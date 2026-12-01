@@ -130,6 +130,53 @@ a:hover { opacity: 0.8; }
 }
 .nav-links a:hover { color: var(--cyan); text-shadow: 0 0 12px var(--glow-cyan); opacity: 1; }
 
+/* ============ 音乐播放器 ============ */
+.music-player { position: relative; flex-shrink: 0; display: flex; align-items: center; }
+.music-btn {
+  position: relative; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(34,211,238,.45); cursor: pointer; padding: 0;
+  background: radial-gradient(circle at 35% 30%, rgba(34,211,238,.22), rgba(4,5,11,.9));
+  display: grid; place-items: center;
+  box-shadow: 0 0 12px rgba(34,211,238,.25), inset 0 0 8px rgba(34,211,238,.15);
+  transition: box-shadow .25s, border-color .25s;
+}
+.music-btn:hover { border-color: var(--cyan); box-shadow: 0 0 18px var(--glow-cyan), inset 0 0 10px rgba(34,211,238,.3); }
+.music-disc {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, #0a0d1a 0 3px, #141a30 3px 5px);
+  border: 1px solid rgba(120,160,255,.5);
+  display: grid; place-items: center;
+  transition: transform .3s;
+}
+.music-disc-label {
+  font-size: 0.7rem; color: var(--cyan); line-height: 1;
+  text-shadow: 0 0 6px var(--glow-cyan);
+}
+.music-btn.playing .music-disc { animation: disc-spin 3s linear infinite; }
+.music-btn.playing { border-color: var(--pink, #ff4d9d); box-shadow: 0 0 20px rgba(255,77,157,.5), inset 0 0 10px rgba(255,77,157,.25); }
+.music-wave { position: absolute; right: -2px; bottom: -2px; display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.music-wave i { width: 2px; height: 3px; background: var(--cyan); border-radius: 2px; box-shadow: 0 0 4px var(--glow-cyan); }
+.music-wave.on i { animation: wave-bounce .9s ease-in-out infinite; }
+.music-wave.on i:nth-child(2) { animation-delay: .15s; }
+.music-wave.on i:nth-child(3) { animation-delay: .3s; }
+.music-wave.on i:nth-child(4) { animation-delay: .45s; }
+@keyframes disc-spin { to { transform: rotate(360deg); } }
+@keyframes wave-bounce { 0%,100% { height: 3px; } 50% { height: 12px; } }
+.music-tip {
+  position: absolute; top: 48px; right: 0; z-index: 60;
+  min-width: 150px; padding: 10px 14px;
+  background: rgba(6,8,18,.95); border: 1px solid var(--border); border-radius: 10px;
+  backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,.5), 0 0 18px rgba(34,211,238,.12);
+  display: flex; flex-direction: column; gap: 3px;
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .25s, transform .25s, visibility .25s;
+  pointer-events: none;
+}
+.music-tip.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.music-tip-title { font-size: 0.9rem; font-weight: 700; color: #fff; }
+.music-tip-artist { font-size: 0.72rem; color: var(--text-dim); }
+.music-tip-status { font-size: 0.68rem; color: var(--cyan); margin-top: 4px; letter-spacing: 0.05em; }
+
 /* ============ Hero（居中）============ */
 .hero {
   min-height: 66vh;
