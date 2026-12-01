@@ -3,6 +3,8 @@ import { profile } from "@/data/events";
 const navItems = [
   { label: "首页", href: "#top" },
   { label: "身份", href: "#identities" },
+  { label: "人格", href: "#personalities" },
+  { label: "游戏", href: "#game" },
   { label: "动态", href: "#timeline" },
   { label: "成就", href: "#achievements" },
 ];
