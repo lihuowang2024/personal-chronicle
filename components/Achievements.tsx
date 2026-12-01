@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Modal from "@/components/Modal";
 import { achievementGroups, SECRET_CODE, type Achievement, type AchievementGroup } from "@/data/events";
@@ -61,6 +62,11 @@ export default function Achievements() {
           <h3>ACHIEVEMENT LOG · 成就日志</h3>
           <p>和时间较劲，把一个个「未完成」变成「已解锁」。已点亮 {done} / {total} 枚徽章。</p>
           <div className="progress-track"><div className="progress-fill" style={{ width: `${percent}%` }} /></div>
+          <Link href="/trophies" className="trophy-entry">
+            <span className="trophy-entry-icon">🏆</span>
+            <span>进入奖杯架</span>
+            <span className="trophy-entry-arrow">→</span>
+          </Link>
         </div>
       </div>
 
