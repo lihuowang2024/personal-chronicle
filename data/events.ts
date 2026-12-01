@@ -230,12 +230,12 @@ export interface GameLevel {
 }
 
 export const gameLevels: GameLevel[] = [
-  { level: 1, name: "初始化", rows: 6, cols: 6, types: 5, target: 600, time: 90 },
-  { level: 2, name: "数据流", rows: 7, cols: 7, types: 6, target: 1000, time: 90 },
-  { level: 3, name: "深红协议", rows: 7, cols: 7, types: 7, target: 1400, time: 85 },
-  { level: 4, name: "深蓝矩阵", rows: 8, cols: 8, types: 7, target: 1800, time: 80 },
-  { level: 5, name: "最高权限", rows: 8, cols: 8, types: 8, target: 2200, time: 75 },
+  { level: 1, name: "初始化", rows: 6, cols: 6, types: 5, target: 300, time: 90 },
+  { level: 2, name: "数据流", rows: 6, cols: 6, types: 5, target: 400, time: 90 },
+  { level: 3, name: "深红协议", rows: 7, cols: 7, types: 5, target: 500, time: 90 },
+  { level: 4, name: "深蓝矩阵", rows: 7, cols: 7, types: 5, target: 600, time: 85 },
+  { level: 5, name: "最高权限", rows: 7, cols: 7, types: 5, target: 700, time: 85 },
 ];
 
-// 游戏图案（霓虹符号）
-export const gameSymbols = ["⚡", "✦", "◆", "☯", "♥", "⬡", "★", "◈"];
+// 游戏图案（5 种固定元素：红三角 / 绿正方 / 黄闪电 / 紫太极 / 蓝方形）
+export const gameSymbols = ["▲", "■", "⚡", "☯", "◆"];
