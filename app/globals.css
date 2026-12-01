@@ -851,6 +851,144 @@ a:hover { opacity: 0.8; }
 @keyframes scan { 0% { left: -100%; } 100% { left: 100%; } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
+/* ============ 首页奖杯架入口 ============ */
+.trophy-entry {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-top: 18px; padding: 10px 20px;
+  font-size: 0.86rem; font-weight: 700; letter-spacing: 0.04em;
+  color: #04050b; text-decoration: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ffd76a, #ffb020, #ffd76a);
+  box-shadow: 0 0 22px rgba(255, 176, 32, 0.45), inset 0 0 8px rgba(255,255,255,0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.trophy-entry:hover { transform: translateY(-2px); box-shadow: 0 0 34px rgba(255, 176, 32, 0.75); opacity: 1; }
+.trophy-entry-icon { font-size: 1.05rem; }
+.trophy-entry-arrow { font-size: 1.1rem; transition: transform 0.2s; }
+.trophy-entry:hover .trophy-entry-arrow { transform: translateX(4px); }
+
+/* ============ 奖杯架页面 ============ */
+.trophy-page {
+  min-height: 100vh; position: relative; overflow: hidden;
+  background:
+    radial-gradient(60vw 40vw at 12% -5%, rgba(255,176,32,0.10), transparent 70%),
+    radial-gradient(55vw 45vw at 92% 8%, rgba(34,211,238,0.12), transparent 70%),
+    radial-gradient(50vw 40vw at 90% 90%, rgba(153,27,27,0.18), transparent 70%),
+    radial-gradient(50vw 45vw at 5% 80%, rgba(30,58,138,0.28), transparent 70%),
+    var(--bg);
+}
+.trophy-grid-bg {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(120,160,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,160,255,0.06) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, #000, transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 90%);
+}
+.trophy-cable { position: absolute; border-radius: 50%; border: 2px solid transparent; filter: drop-shadow(0 0 8px currentColor); opacity: 0.35; pointer-events: none; }
+.tc-a { width: 700px; height: 700px; top: -360px; left: -300px; border-top-color: rgba(255,176,32,0.5); border-right-color: rgba(255,176,32,0.5); color: #ffb020; transform: rotate(20deg); }
+.tc-b { width: 820px; height: 820px; bottom: -480px; right: -360px; border-bottom-color: rgba(34,211,238,0.45); border-left-color: rgba(34,211,238,0.45); color: #22d3ee; transform: rotate(-15deg); }
+.tc-c { width: 560px; height: 560px; top: 38%; left: -420px; border-top-color: rgba(239,68,68,0.4); color: #ef4444; transform: rotate(40deg); }
+
+.trophy-inner { position: relative; z-index: 1; padding: 40px 24px 80px; }
+.trophy-back { display: inline-block; margin-bottom: 26px; color: var(--cyan); font-size: 0.86rem; }
+.trophy-back:hover { opacity: 0.75; }
+
+.trophy-header { text-align: center; animation: fade-up 0.6s ease both; }
+.trophy-badge {
+  display: inline-block; font-size: 0.72rem; letter-spacing: 0.16em; font-weight: 700;
+  color: #ffd76a; border: 1px solid rgba(255,176,32,0.4); border-radius: 20px;
+  padding: 5px 16px; background: rgba(255,176,32,0.07);
+  box-shadow: 0 0 18px rgba(255,176,32,0.15);
+}
+.trophy-title { font-size: clamp(2.4rem, 6vw, 4rem); margin: 16px 0 6px; letter-spacing: 0.1em; text-shadow: 0 0 30px rgba(255,176,32,0.35); }
+.trophy-title span { background: linear-gradient(90deg, #ffd76a, #ff8a3c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.trophy-sub { color: var(--text-dim); font-size: 0.9rem; }
+.trophy-line { width: 120px; height: 1px; margin: 22px auto 0; background: linear-gradient(90deg, transparent, #ffb020, transparent); box-shadow: 0 0 12px #ffb020; }
+
+.trophy-stats { display: flex; justify-content: center; gap: 46px; margin-top: 26px; }
+.tstat { display: flex; flex-direction: column; align-items: center; }
+.tstat strong { font-size: 1.8rem; line-height: 1; font-weight: 800; color: var(--cyan); text-shadow: 0 0 16px rgba(34,211,238,0.5); }
+.tstat strong.gold { color: #ffd76a; text-shadow: 0 0 16px rgba(255,215,106,0.5); }
+.tstat span { font-size: 0.72rem; color: var(--text-dim); margin-top: 6px; letter-spacing: 0.08em; }
+
+.tier-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; margin: 34px 0 12px; }
+.tier-legend-item {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem;
+  color: var(--tier); text-shadow: 0 0 10px var(--tier-glow);
+}
+.tier-legend-item i { width: 10px; height: 10px; border-radius: 50%; background: var(--tier); box-shadow: 0 0 10px var(--tier-glow); }
+.tier-legend-item small { color: var(--text-dim); text-shadow: none; font-size: 0.66rem; }
+
+.trophy-section { margin-top: 48px; }
+.trophy-section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+.trophy-section-rank {
+  font-size: 0.8rem; font-weight: 800; color: var(--tier);
+  border: 1px solid var(--tier); border-radius: 6px; padding: 2px 8px;
+  box-shadow: 0 0 12px var(--tier-glow);
+}
+.trophy-section-head h2 { font-size: 1.4rem; color: #fff; text-shadow: 0 0 16px var(--tier-glow); }
+.trophy-section-head h2 span { font-size: 0.9rem; color: var(--tier); }
+.trophy-section-en { font-size: 0.7rem; letter-spacing: 0.14em; color: var(--tier); opacity: 0.8; }
+.trophy-section-count { margin-left: auto; font-size: 0.76rem; color: var(--text-dim); }
+
+/* 架板 */
+.shelf { position: relative; padding: 0 0 22px; }
+.shelf-board {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.5)), linear-gradient(90deg, var(--tier), var(--tier-glow), var(--tier));
+  border-radius: 4px;
+  box-shadow: 0 8px 26px var(--tier-glow), 0 0 30px rgba(0,0,0,0.6);
+  opacity: 0.55;
+}
+.shelf-items {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px; padding-bottom: 18px;
+  border-bottom: 2px solid transparent;
+}
+
+.trophy-item {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: 14px 8px 10px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(20,28,50,0.55), rgba(8,12,24,0.7));
+  border: 1px solid rgba(120,160,255,0.16); border-radius: 12px;
+  color: var(--text);
+  animation: fade-up 0.5s ease both;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+.trophy-item:hover { transform: translateY(-8px); border-color: var(--tier); box-shadow: 0 12px 30px var(--tier-glow), inset 0 0 18px rgba(255,255,255,0.05); }
+.trophy-glow {
+  position: absolute; top: 18px; width: 80px; height: 80px; border-radius: 50%;
+  background: radial-gradient(circle, var(--tier-glow), transparent 70%); opacity: 0.14;
+  transition: opacity 0.25s; pointer-events: none;
+}
+.trophy-item:hover .trophy-glow { opacity: 0.38; }
+
+.trophy-art { position: relative; z-index: 1; filter: drop-shadow(0 0 8px var(--tier-glow)); transition: transform 0.25s, filter 0.25s; }
+.trophy-item:hover .trophy-art { transform: scale(1.06) translateY(-2px); filter: drop-shadow(0 0 16px var(--tier-glow)); }
+.trophy-art.locked { filter: grayscale(0.7) brightness(0.7); }
+.trophy-name { margin-top: 8px; font-size: 0.9rem; font-weight: 700; text-align: center; }
+.trophy-item.locked .trophy-name { color: var(--text-dim); }
+.trophy-group-tag {
+  margin-top: 3px; font-size: 0.66rem; color: var(--tier); opacity: 0.85;
+  border: 1px solid var(--tier); border-radius: 10px; padding: 1px 9px;
+}
+.trophy-lock { position: absolute; top: 10px; right: 12px; font-size: 0.9rem; opacity: 0.7; }
+
+/* 详情弹窗内的奖杯 */
+.trophy-detail { text-align: center; }
+.trophy-detail-art {
+  display: flex; justify-content: center; margin-bottom: 14px;
+  filter: drop-shadow(0 0 18px currentColor);
+}
+.trophy-detail .detail-body { text-align: center; }
+.trophy-detail-meta { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; font-size: 0.8rem; color: var(--text-dim); }
+.trophy-detail-meta span { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: rgba(120,160,255,0.05); }
+
+.trophy-foot { text-align: center; color: var(--text-dim); font-size: 0.72rem; margin-top: 60px; letter-spacing: 0.1em; }
+
 /* ============ 粒子溶解彩蛋 ============ */
 body.dissolved { overflow: hidden; }
 .dissolve-trigger { cursor: pointer; user-select: none; }
