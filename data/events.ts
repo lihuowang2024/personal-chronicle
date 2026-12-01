@@ -110,6 +110,8 @@ export const career = {
 };
 
 // ============ 成就墙 ============
+export type TrophyTier = "bronze" | "silver" | "diamond" | "legendary";
+
 export interface Achievement {
   name: string;
   description: string;
@@ -118,7 +120,18 @@ export interface Achievement {
   date?: string;
   progress?: string;
   detail?: string[];
+  tier?: TrophyTier; // 奖杯级别（未填默认黄铜）
 }
+
+// 四种奖杯级别的外观元信息
+export const trophyTierInfo: Record<TrophyTier, {
+  label: string; en: string; color: string; glow: string; rank: number;
+}> = {
+  bronze:    { label: "黄铜",   en: "BRONZE",    color: "#c9855a", glow: "#ff9d5c", rank: 1 },
+  silver:    { label: "白银",   en: "SILVER",    color: "#c8d6ea", glow: "#e8f4ff", rank: 2 },
+  diamond:   { label: "钻石",   en: "DIAMOND",   color: "#67e8f9", glow: "#22d3ee", rank: 3 },
+  legendary: { label: "顶级",   en: "LEGENDARY", color: "#ffd76a", glow: "#ffb020", rank: 4 },
+};
 
 export interface AchievementGroup {
   name: string;
@@ -131,53 +144,53 @@ export const achievementGroups: AchievementGroup[] = [
   {
     name: "建造", subtitle: "把东西从没有变成有", icon: "🏗️",
     achievements: [
-      { name: "赛博基建", description: "上线自己的编年史网站", icon: "🌐", done: true, date: "2025.01.01", detail: ["把这座霓虹编年史从零搭起来，是一枚值得点亮的徽章。"] },
-      { name: "推倒重来", description: "把整站拆掉重搭一次", icon: "♻️", done: false },
-      { name: "照片墙", description: "建立第一面照片墙", icon: "🖼️", done: false },
+      { name: "赛博基建", description: "上线自己的编年史网站", icon: "🌐", done: true, date: "2025.01.01", tier: "legendary", detail: ["把这座霓虹编年史从零搭起来，是一枚值得点亮的徽章。"] },
+      { name: "推倒重来", description: "把整站拆掉重搭一次", icon: "♻️", done: false, tier: "bronze" },
+      { name: "照片墙", description: "建立第一面照片墙", icon: "🖼️", done: false, tier: "silver" },
     ],
   },
   {
     name: "作品", subtitle: "写下来、录下来、发出去", icon: "✍️",
     achievements: [
-      { name: "第一段旋律", description: "发布第一首原创作品", icon: "🎵", done: true, date: "2024.03.15" },
-      { name: "百篇", description: "写满一百篇文字", icon: "📚", done: false, progress: "23 / 100" },
-      { name: "开篇", description: "发表第一篇文章", icon: "📝", done: true, date: "2019.03.10" },
-      { name: "开源", description: "发布第一个开源项目", icon: "💾", done: true, date: "2023.08.20" },
-      { name: "一万行", description: "累计写下一万行代码", icon: "⌨️", done: false, progress: "6400 / 10000" },
+      { name: "第一段旋律", description: "发布第一首原创作品", icon: "🎵", done: true, date: "2024.03.15", tier: "silver" },
+      { name: "百篇", description: "写满一百篇文字", icon: "📚", done: false, progress: "23 / 100", tier: "diamond" },
+      { name: "开篇", description: "发表第一篇文章", icon: "📝", done: true, date: "2019.03.10", tier: "bronze" },
+      { name: "开源", description: "发布第一个开源项目", icon: "💾", done: true, date: "2023.08.20", tier: "diamond" },
+      { name: "一万行", description: "累计写下一万行代码", icon: "⌨️", done: false, progress: "6400 / 10000", tier: "silver" },
     ],
   },
   {
     name: "现场", subtitle: "真实发生过的相遇", icon: "🎤",
     achievements: [
-      { name: "登台", description: "完成第一场线下演出", icon: "🎤", done: false },
-      { name: "回声", description: "收到第一条陌生人的留言", icon: "💬", done: true, date: "2025.02.14" },
-      { name: "见面", description: "和网友在线下见一面", icon: "🤝", done: false },
-      { name: "手写", description: "把手写信收进档案馆", icon: "✉️", done: false },
+      { name: "登台", description: "完成第一场线下演出", icon: "🎤", done: false, tier: "diamond" },
+      { name: "回声", description: "收到第一条陌生人的留言", icon: "💬", done: true, date: "2025.02.14", tier: "silver" },
+      { name: "见面", description: "和网友在线下见一面", icon: "🤝", done: false, tier: "bronze" },
+      { name: "手写", description: "把手写信收进档案馆", icon: "✉️", done: false, tier: "silver" },
     ],
   },
   {
     name: "远行", subtitle: "走出去，看见别的边界", icon: "🧭",
     achievements: [
-      { name: "流浪边界", description: "独自去没有攻略的远方", icon: "🗺️", done: true, date: "2017.07.20" },
-      { name: "登顶时刻", description: "登顶高山或站上悬崖", icon: "⛰️", done: false },
-      { name: "昼夜交替", description: "为一次日出熬个通宵", icon: "🌅", done: false },
-      { name: "异乡除夕", description: "在陌生城市过一次年", icon: "🏮", done: false },
+      { name: "流浪边界", description: "独自去没有攻略的远方", icon: "🗺️", done: true, date: "2017.07.20", tier: "diamond" },
+      { name: "登顶时刻", description: "登顶高山或站上悬崖", icon: "⛰️", done: false, tier: "silver" },
+      { name: "昼夜交替", description: "为一次日出熬个通宵", icon: "🌅", done: false, tier: "bronze" },
+      { name: "异乡除夕", description: "在陌生城市过一次年", icon: "🏮", done: false, tier: "silver" },
     ],
   },
   {
     name: "长跑", subtitle: "和时间比谁更耐心", icon: "⏳",
     achievements: [
-      { name: "刻度", description: "时间轴写满五十条", icon: "📅", done: false, progress: "12 / 50" },
-      { name: "三十天", description: "连续更新三十天", icon: "🔥", done: false, progress: "8 / 30" },
-      { name: "十年", description: "持续更新满十年", icon: "🏆", done: false },
+      { name: "刻度", description: "时间轴写满五十条", icon: "📅", done: false, progress: "12 / 50", tier: "bronze" },
+      { name: "三十天", description: "连续更新三十天", icon: "🔥", done: false, progress: "8 / 30", tier: "silver" },
+      { name: "十年", description: "持续更新满十年", icon: "🏆", done: false, tier: "legendary" },
     ],
   },
   {
     name: "隐藏", subtitle: "暂未解锁查看权限", icon: "🔒",
     achievements: [
-      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false },
-      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false },
-      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false },
+      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false, tier: "bronze" },
+      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false, tier: "diamond" },
+      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false, tier: "legendary" },
     ],
   },
 ];
