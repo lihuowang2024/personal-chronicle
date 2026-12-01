@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import MusicPlayer from "@/components/MusicPlayer";
 
 export const metadata: Metadata = {
   title: "至不渝 · 个人编年史",
@@ -25,6 +26,7 @@ export default function RootLayout({
           <span className="cable-node n3" />
         </div>
         {children}
+        <MusicPlayer />
       </body>
     </html>
   );
