@@ -1,6 +1,7 @@
 import { events, identities, achievementGroups, profile } from "@/data/events";
 
 function calcSpan() {
+  if (events.length === 0) return "—";
   const years = events.map((e) => parseInt(e.date.slice(0, 4), 10));
   return (Math.max(...years) - Math.min(...years)) || 1;
 }
@@ -26,11 +27,11 @@ export default function Hero() {
       <p className="hero-author">— {profile.name}</p>
       <div className="hero-stats">
         <div className="stat">
-          <span className="stat-num">{calcSpan()}<em>年</em></span>
+          <span className="stat-num">{calcSpan()}<em>{events.length ? "年" : ""}</em></span>
           <span className="stat-label">时间跨度</span>
         </div>
         <div className="stat">
-          <span className="stat-num">{events.length}<em>件</em></span>
+          <span className="stat-num">{events.length || "—"}<em>{events.length ? "件" : ""}</em></span>
           <span className="stat-label">铭记时刻</span>
         </div>
         <div className="stat">
