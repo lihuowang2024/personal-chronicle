@@ -1,11 +1,12 @@
 // ============================================================
-//  个人编年史 · 数据文件（未来霓虹版）
+//  个人编年史 · 数据文件（霓虹互动版）
 //  日常维护只改这一个文件：
 //    1. profile       —— 个人信息
-//    2. identities    —— 身份卡牌（马甲/多面身份）
-//    3. events        —— 时间轴动态
-//    4. achievementGroups —— 成就墙（分组徽章）
-//  日期格式："2015" / "2015-06" / "2015-06-18"，越精确排序越准
+//    2. identities    —— 身份卡牌（点击可看详情）
+//    3. career        —— 职业档案（点击可看详情）
+//    4. events        —— 最新动态（当前暂未接入）
+//    5. achievementGroups —— 成就墙（点击可看详情）
+//    6. hiddenAchievements —— 隐藏成就（密钥解锁后展示）
 // ============================================================
 
 export const profile = {
@@ -15,9 +16,7 @@ export const profile = {
   motto: "盼此生，至不渝",
   description: "把我在不同身份下做过的事、写过的话，按时间线摊开在这里。公开阅读，无需登录。",
   avatar: "",
-  links: [
-    { label: "GitHub", url: "https://github.com/lihuowang2024" },
-  ],
+  links: [{ label: "GitHub", url: "https://github.com/lihuowang2024" }],
 };
 
 export const categories = {
@@ -40,52 +39,85 @@ export interface ChronicleEvent {
   identity?: string;
   location?: string;
   highlight?: boolean;
+  detail?: string[];
 }
 
-export const events: ChronicleEvent[] = [
-  // ↓↓↓ 示例数据，替换成你自己的经历 ↓↓↓
-  { date: "1998-06", title: "出生", description: "故事从这里开始。", category: "milestone", identity: "李冠峤", highlight: true },
-  { date: "2004-09", title: "进入小学", description: "第一天背着书包走进校门。", category: "study", identity: "李冠峤" },
-  { date: "2016-06", title: "高考", description: "人生第一次大考。", category: "milestone", identity: "李冠峤", highlight: true },
-  { date: "2016-09", title: "进入大学", description: "计算机科学与技术专业，打开了新世界。", category: "study", identity: "李冠峤" },
-  { date: "2017-07", title: "第一次独自旅行", description: "一个人去了大理，看了洱海的日出。", category: "travel", identity: "旅人", location: "云南 · 大理" },
-  { date: "2019-03", title: "开始写技术博客", description: "记录学习笔记，坚持至今。", category: "creation", identity: "至不渝" },
-  { date: "2020-06", title: "大学毕业", description: "四年时光，告一段落。", category: "milestone", identity: "李冠峤", highlight: true },
-  { date: "2020-07", title: "第一份工作", description: "加入一家互联网公司，成为前端工程师。", category: "career", identity: "李冠峤", location: "上海" },
-  { date: "2022-05", title: "川西自驾", description: "318 国道，雪山与星空。", category: "travel", identity: "旅人", location: "四川 · 川西" },
-  { date: "2023-08", title: "开源第一个项目", description: "一个小组件库，收到了第一个 star。", category: "creation", identity: "至不渝", highlight: true },
-  { date: "2024-03", title: "发布第一首歌", description: "把写给自己的旋律，第一次分享出去。", category: "music", identity: "夜航星" },
-  { date: "2025-01", title: "开始做个人网站", description: "把这些年记录下来，就是你正在看的这个页面。", category: "creation", identity: "至不渝", highlight: true },
-  // ↑↑↑ 示例数据结束 ↑↑↑
-];
+// 最新动态：暂未接入，不填充任何未提供的信息
+export const events: ChronicleEvent[] = [];
 
-// ============ 身份卡牌（马甲 / 多面身份）============
+// ============ 身份卡牌 ============
 export interface Identity {
   name: string;
-  avatar: string;       // emoji 或头像 URL
-  role: string;         // 一句话定位
-  description: string;  // 简介
-  period: string;       // 时间跨度，如 "2020 — 至今"
-  eventCount: string;   // 纪事数量描述
-  tags: string[];       // 标签
-  accent: string;       // 主题色
+  avatar: string;
+  role: string;
+  tagline: string;
+  tags: string[];
+  accent: string;
+  detail: string[];
 }
 
 export const identities: Identity[] = [
-  { name: "李冠峤", avatar: "🖤", role: "本我", description: "不在台上、不在镜头里的那个，平时的我。", period: "1998 — 至今", eventCount: "12 条纪事", tags: ["本人", "日常"], accent: "#22d3ee" },
-  { name: "至不渝", avatar: "⚡", role: "创作者", description: "把想法写成代码、写成文字的那个我。", period: "2019 — 至今", eventCount: "6 条纪事", tags: ["创作", "技术"], accent: "#a78bfa" },
-  { name: "旅人", avatar: "🧭", role: "远行者", description: "在路上，去看没见过的边界。", period: "2017 — 至今", eventCount: "4 条纪事", tags: ["旅行", "摄影"], accent: "#fbbf24" },
-  { name: "夜航星", avatar: "🌙", role: "音乐人", description: "深夜里写旋律，把心事哼成歌。", period: "2024 — 至今", eventCount: "2 条纪事", tags: ["音乐", "夜晚"], accent: "#f472b6" },
+  {
+    name: "李冠峤", avatar: "🖤", role: "本我 · ORIGINAL",
+    tagline: "不在台上、不在镜头里的那个，平时的我。",
+    tags: ["本人", "日常"], accent: "#22d3ee",
+    detail: ["本我档案暂未接入。", "这里将记录台下与镜头之外的日常片段。"],
+  },
+  {
+    name: "至不渝", avatar: "⚡", role: "创作者 · CREATOR",
+    tagline: "盼此生，至不渝。把想法写成代码、写成文字的那个我。",
+    tags: ["创作", "技术"], accent: "#a78bfa",
+    detail: ["创作档案暂未接入。", "这里将收录代码、文字与一切未完成的念头。"],
+  },
+  {
+    name: "旅人", avatar: "🧭", role: "远行者 · WANDERER",
+    tagline: "在路上，去看没见过的边界。",
+    tags: ["旅行", "远方"], accent: "#fbbf24",
+    detail: ["旅人档案暂未接入。", "这里将收藏路上的风景与坐标。"],
+  },
+  {
+    name: "小说爱好者", avatar: "📖", role: "阅读者 · READER",
+    tagline: "在文字里，住进别人的世界。",
+    tags: ["阅读", "小说"], accent: "#f472b6",
+    detail: ["阅读书单暂未接入。", "这里将记录读过的小说与那些放不下的故事。"],
+  },
+  {
+    name: "桌游爱好者", avatar: "🎲", role: "玩家 · GAMER",
+    tagline: "一桌一方天地，回合之间见真章。",
+    tags: ["桌游", "策略"], accent: "#34d399",
+    detail: ["桌游记录暂未接入。", "这里将记录玩过的桌游与那些难忘的局面。"],
+  },
+  {
+    name: "摇滚发烧迷", avatar: "🎸", role: "听众 · LISTENER",
+    tagline: "把音量拧大，让鼓点替我说话。",
+    tags: ["摇滚", "音乐"], accent: "#ef4444",
+    detail: ["音乐清单暂未接入。", "这里将收藏那些反复循环的摇滚现场与唱片。"],
+  },
+  {
+    name: "道系青年", avatar: "☯️", role: "修行者 · TAOIST",
+    tagline: "道法自然，顺其自然，然后随心所欲。",
+    tags: ["道家", "随缘"], accent: "#60a5fa",
+    detail: ["道系档案暂未接入。", "这里将记录关于道家文化与生活态度的点滴。"],
+  },
 ];
 
-// ============ 成就墙（分组徽章）============
+// ============ 职业档案 ============
+export const career = {
+  name: "职业档案", avatar: "💼", role: "PROFESSION · 事业线",
+  tagline: "暂未接入",
+  tags: ["职业"], accent: "#22d3ee",
+  detail: ["当前职业信息暂未接入。", "等我把这一栏补上，再请你来看。"],
+};
+
+// ============ 成就墙 ============
 export interface Achievement {
   name: string;
   description: string;
-  icon: string;         // emoji 图标
+  icon: string;
   done: boolean;
-  date?: string;        // 完成日期
-  progress?: string;    // 进度描述，如 "68 / 100"
+  date?: string;
+  progress?: string;
+  detail?: string[];
 }
 
 export interface AchievementGroup {
@@ -99,7 +131,7 @@ export const achievementGroups: AchievementGroup[] = [
   {
     name: "建造", subtitle: "把东西从没有变成有", icon: "🏗️",
     achievements: [
-      { name: "赛博基建", description: "上线自己的编年史网站", icon: "🌐", done: true, date: "2025.01.01" },
+      { name: "赛博基建", description: "上线自己的编年史网站", icon: "🌐", done: true, date: "2025.01.01", detail: ["把这座霓虹编年史从零搭起来，是一枚值得点亮的徽章。"] },
       { name: "推倒重来", description: "把整站拆掉重搭一次", icon: "♻️", done: false },
       { name: "照片墙", description: "建立第一面照片墙", icon: "🖼️", done: false },
     ],
@@ -141,11 +173,27 @@ export const achievementGroups: AchievementGroup[] = [
     ],
   },
   {
-    name: "隐藏", subtitle: "不告诉你", icon: "🔒",
+    name: "隐藏", subtitle: "暂未解锁查看权限", icon: "🔒",
     achievements: [
-      { name: "???", description: "尚未公开", icon: "❔", done: false },
-      { name: "???", description: "尚未公开", icon: "❔", done: false },
-      { name: "???", description: "尚未公开", icon: "❔", done: false },
+      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false },
+      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false },
+      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false },
     ],
   },
 ];
+
+// ============ 隐藏成就（密钥解锁后展示）============
+export interface HiddenAchievement {
+  name: string;
+  icon: string;
+  detail: string;
+}
+
+export const hiddenAchievements: HiddenAchievement[] = [
+  { name: "初恋", icon: "💗", detail: "更多细节暂未接入。" },
+  { name: "离家出走", icon: "🚶", detail: "更多细节暂未接入。" },
+  { name: "我的道士旅途", icon: "☯️", detail: "更多细节暂未接入。" },
+];
+
+// 隐藏成就页访问密钥
+export const SECRET_CODE = "080509";
