@@ -193,7 +193,49 @@ export const hiddenAchievements: HiddenAchievement[] = [
   { name: "初恋", icon: "💗", detail: "更多细节暂未接入。" },
   { name: "离家出走", icon: "🚶", detail: "更多细节暂未接入。" },
   { name: "我的道士旅途", icon: "☯️", detail: "更多细节暂未接入。" },
+  { name: "精神病人的自救", icon: "🧠", detail: "" },
 ];
 
 // 隐藏成就页访问密钥
 export const SECRET_CODE = "080509";
+
+// ============ 人格扑克牌 ============
+export interface Personality {
+  card: string;        // 牌面：K / Q / A / J / 大王 / 小王
+  suit: string;        // 花色符号
+  name: string;        // 人格名字
+  color: "red" | "black" | "joker";
+  detail: string[];    // 人格介绍（待用户提供，当前占位）
+  easterEgg?: boolean; // 小王彩蛋
+}
+
+export const personalities: Personality[] = [
+  { card: "K", suit: "♠", name: "至不渝", color: "black", detail: ["档案暂未接入。"] },
+  { card: "Q", suit: "♥", name: "花田岚", color: "red", detail: ["档案暂未接入。"] },
+  { card: "A", suit: "♠", name: "文照澜", color: "black", detail: ["档案暂未接入。"] },
+  { card: "J", suit: "♦", name: "蟹柳老祖", color: "red", detail: ["档案暂未接入。"] },
+  { card: "大王", suit: "★", name: "爱别离", color: "joker", detail: ["档案暂未接入。"] },
+  { card: "小王", suit: "★", name: "???", color: "joker", detail: [], easterEgg: true },
+];
+
+// ============ 消消乐关卡配置 ============
+export interface GameLevel {
+  level: number;
+  name: string;
+  rows: number;
+  cols: number;
+  types: number;   // 图案种类数
+  target: number;  // 目标分数
+  time: number;    // 限时（秒）
+}
+
+export const gameLevels: GameLevel[] = [
+  { level: 1, name: "初始化", rows: 6, cols: 6, types: 5, target: 600, time: 90 },
+  { level: 2, name: "数据流", rows: 7, cols: 7, types: 6, target: 1000, time: 90 },
+  { level: 3, name: "深红协议", rows: 7, cols: 7, types: 7, target: 1400, time: 85 },
+  { level: 4, name: "深蓝矩阵", rows: 8, cols: 8, types: 7, target: 1800, time: 80 },
+  { level: 5, name: "最高权限", rows: 8, cols: 8, types: 8, target: 2200, time: 75 },
+];
+
+// 游戏图案（霓虹符号）
+export const gameSymbols = ["⚡", "✦", "◆", "☯", "♥", "⬡", "★", "◈"];
