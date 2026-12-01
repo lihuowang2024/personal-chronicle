@@ -1,7 +1,9 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Identities from "@/components/Identities";
+import Personalities from "@/components/Personalities";
 import Career from "@/components/Career";
+import Game from "@/components/Game";
 import Timeline from "@/components/Timeline";
 import Achievements from "@/components/Achievements";
 import { events, profile } from "@/data/events";
@@ -12,7 +14,9 @@ export default function Home() {
       <Nav />
       <Hero />
       <Identities />
+      <Personalities />
       <Career />
+      <Game />
       <Timeline />
       <Achievements />
       <footer className="footer">
