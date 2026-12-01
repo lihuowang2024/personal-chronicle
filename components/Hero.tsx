@@ -14,13 +14,14 @@ export default function Hero() {
 
   return (
     <header className="hero container">
-      <span className="hero-badge">✦ CHRONICLE · {profile.name}</span>
+      <span className="hero-badge">✦ CHRONICLE · {profile.nickname || profile.name}</span>
       <h1 className="hero-title">
         个人编年史
         <br />
         时光长廊
       </h1>
       <p className="hero-motto">{profile.motto}</p>
+      <p className="hero-author">— {profile.name}</p>
       <div className="hero-stats">
         <div className="stat">
           <span className="stat-num">
