@@ -8,24 +8,25 @@ interface ModalProps {
   accent?: string;
   children: React.ReactNode;
   wide?: boolean;
+  dismissible?: boolean;
 }
 
-export default function Modal({ open, onClose, accent = "#22d3ee", children, wide }: ModalProps) {
+export default function Modal({ open, onClose, accent = "#22d3ee", children, wide, dismissible = true }: ModalProps) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && dismissible) onClose(); };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [open, onClose]);
+  }, [open, onClose, dismissible]);
 
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose} role="presentation">
+    <div className="modal-backdrop" onMouseDown={dismissible ? onClose : undefined} role="presentation">
       <div
         className={`modal-box ${wide ? "wide" : ""}`}
         style={{ "--accent": accent } as React.CSSProperties}
@@ -37,7 +38,7 @@ export default function Modal({ open, onClose, accent = "#22d3ee", children, wid
         <div className="modal-corner top-right" />
         <div className="modal-corner bottom-left" />
         <div className="modal-corner bottom-right" />
-        <button className="modal-close" onClick={onClose} aria-label="关闭">✕</button>
+        {dismissible && <button className="modal-close" onClick={onClose} aria-label="关闭">✕</button>}
         <div className="modal-content">{children}</div>
       </div>
     </div>
