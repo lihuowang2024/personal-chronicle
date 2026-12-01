@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import MusicPlayer from "@/components/MusicPlayer";
+import ParticleStage from "@/components/ParticleStage";
 
 export const metadata: Metadata = {
   title: "至不渝 · 个人编年史",
@@ -27,6 +28,7 @@ export default function RootLayout({
         </div>
         {children}
         <MusicPlayer />
+        <ParticleStage />
       </body>
     </html>
   );
