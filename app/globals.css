@@ -735,8 +735,10 @@ a:hover { opacity: 0.8; }
   user-select: none; padding: 0;
 }
 .game-cell.sym-0 { color: #ff4d6d; --sym-glow: rgba(255,77,109,.55); --sym-bg: rgba(255,77,109,.12); --sym-border: rgba(255,77,109,.4); background: linear-gradient(135deg, var(--sym-bg), rgba(255,77,109,.04)); border-color: var(--sym-border); text-shadow: 0 0 10px var(--sym-glow); }
-.game-cell.sym-1 { color: #4da3ff; --sym-glow: rgba(77,163,255,.55); --sym-bg: rgba(77,163,255,.12); --sym-border: rgba(77,163,255,.4); background: linear-gradient(135deg, var(--sym-bg), rgba(77,163,255,.04)); border-color: var(--sym-border); text-shadow: 0 0 10px var(--sym-glow); }
+.game-cell.sym-1 { color: #4ade80; --sym-glow: rgba(74,222,128,.55); --sym-bg: rgba(74,222,128,.12); --sym-border: rgba(74,222,128,.4); background: linear-gradient(135deg, var(--sym-bg), rgba(74,222,128,.04)); border-color: var(--sym-border); text-shadow: 0 0 10px var(--sym-glow); }
 .game-cell.sym-2 { color: #ffd24a; --sym-glow: rgba(255,210,74,.55); --sym-bg: rgba(255,210,74,.12); --sym-border: rgba(255,210,74,.4); background: linear-gradient(135deg, var(--sym-bg), rgba(255,210,74,.04)); border-color: var(--sym-border); text-shadow: 0 0 10px var(--sym-glow); }
+.game-cell.sym-3 { color: #b08cff; --sym-glow: rgba(176,140,255,.55); --sym-bg: rgba(176,140,255,.12); --sym-border: rgba(176,140,255,.4); background: linear-gradient(135deg, var(--sym-bg), rgba(176,140,255,.04)); border-color: var(--sym-border); text-shadow: 0 0 10px var(--sym-glow); }
+.game-cell.sym-4 { color: #4da3ff; --sym-glow: rgba(77,163,255,.55); --sym-bg: rgba(77,163,255,.12); --sym-border: rgba(77,163,255,.4); background: linear-gradient(135deg, var(--sym-bg), rgba(77,163,255,.04)); border-color: var(--sym-border); text-shadow: 0 0 10px var(--sym-glow); }
 .game-cell:hover:not(:disabled) { border-color: currentColor; box-shadow: 0 0 14px var(--sym-glow); transform: scale(1.05); }
 .game-cell.selected { border-color: var(--red); box-shadow: 0 0 16px var(--glow-red); background: rgba(239,68,68,0.2); transform: scale(1.08); }
 .game-cell.clearing { animation: cell-clear 0.22s ease forwards; }
