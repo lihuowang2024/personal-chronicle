@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06070d",
+  themeColor: "#04050b",
 };
 
 export default function RootLayout({
@@ -15,7 +15,17 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>
+        <div className="cables" aria-hidden="true">
+          <div className="cable cable-1" />
+          <div className="cable cable-2" />
+          <div className="cable cable-3" />
+          <span className="cable-node n1" />
+          <span className="cable-node n2" />
+          <span className="cable-node n3" />
+        </div>
+        {children}
+      </body>
     </html>
   );
 }
