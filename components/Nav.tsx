@@ -1,5 +1,4 @@
 import { profile } from "@/data/events";
-import MusicPlayer from "@/components/MusicPlayer";
 
 const navItems = [
   { label: "首页", href: "#top" },
@@ -20,7 +19,6 @@ export default function Nav() {
             <a key={item.href} href={item.href}>{item.label}</a>
           ))}
         </div>
-        <MusicPlayer />
       </div>
     </nav>
   );
