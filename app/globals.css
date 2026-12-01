@@ -118,6 +118,14 @@ a:hover {
   max-width: 560px;
 }
 
+.hero-author {
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+  opacity: 0.85;
+}
+
 .hero-stats {
   display: flex;
   gap: 40px;
