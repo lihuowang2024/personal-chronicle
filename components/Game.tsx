@@ -256,7 +256,7 @@ export default function Game() {
                 row.map((cell, c) => (
                   <button
                     key={cell?.id ?? `${r}-${c}`}
-                    className={`game-cell ${selected?.[0] === r && selected?.[1] === c ? "selected" : ""} ${clearing.has(`${r}-${c}`) ? "clearing" : ""}`}
+                    className={`game-cell sym-${cell ? cell.type % 3 : 0} ${selected?.[0] === r && selected?.[1] === c ? "selected" : ""} ${clearing.has(`${r}-${c}`) ? "clearing" : ""}`}
                     onClick={() => handleCell(r, c)}
                     disabled={status !== "playing"}
                   >
