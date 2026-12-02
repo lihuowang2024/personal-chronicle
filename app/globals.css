@@ -2269,23 +2269,11 @@ body.dissolved { overflow: hidden; }
 }
 
 /* ============================================================
-   系统感知层 v5.1002
-   频谱 / 成就庆祝 / 留言状态灯 / 光标拖尾 / 加载字幕 / 仪表盘
+   系统感知层 v5.1003
+   成就庆祝 / 留言状态灯 / 站点状态仪表盘
    ============================================================ */
 
-/* ---------- 1. 播放器实时音频频谱 ---------- */
-.music-spectrum {
-  width: 72px; height: 28px; margin-right: 10px; display: block;
-  border: 1px solid rgba(120, 160, 255, 0.25); border-radius: 6px;
-  background: linear-gradient(180deg, rgba(8, 12, 26, 0.9), rgba(4, 6, 16, 0.95));
-  box-shadow: inset 0 0 12px rgba(34, 211, 238, 0.08), 0 0 12px rgba(34, 211, 238, 0.12);
-  opacity: 0.95;
-}
-@media (max-width: 720px) {
-  .music-spectrum { width: 54px; height: 24px; margin-right: 7px; }
-}
-
-/* ---------- 2. 成就点亮庆祝动画 ---------- */
+/* ---------- 1. 成就点亮庆祝动画 ---------- */
 .achievement { position: relative; }
 .achievement > .ach-halo,
 .achievement > .ach-sweep,
@@ -2407,7 +2395,7 @@ body.dissolved { overflow: hidden; }
   font-size: 0.52rem; letter-spacing: 0.16em; color: var(--seal, #22d3ee); opacity: 0.9;
 }
 
-/* ---------- 3. 留言墙状态灯 ---------- */
+/* ---------- 2. 留言墙状态灯 ---------- */
 .gb-status {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 4px 0 22px;
 }
@@ -2448,77 +2436,7 @@ body.dissolved { overflow: hidden; }
   .gb-status-text b { font-size: 0.72rem; }
 }
 
-/* ---------- 4. 全局霓虹拖尾 ---------- */
-.neon-trail {
-  position: fixed; inset: 0; z-index: 150; pointer-events: none;
-  width: 100vw; height: 100vh;
-}
-
-/* ---------- 5. 页面切换「数据加载中」字幕 ---------- */
-.page-loading {
-  position: fixed; inset: 0; z-index: 940; pointer-events: none;
-  display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 50% 50%, rgba(4, 8, 20, 0.5), rgba(2, 3, 8, 0.82));
-  backdrop-filter: blur(2px);
-  animation: fade-in 0.16s ease both;
-}
-/* 整页导航用的静态字幕层：默认隐藏，由 layout 内联脚本给 <html> 加类点亮 */
-.page-loading-static { display: none; animation: none; }
-html.nav-loading-active .page-loading-static {
-  display: flex; animation: fade-in 0.16s ease both;
-}
-.page-loading-scan {
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(120, 160, 255, 0.045) 3px, rgba(120, 160, 255, 0.045) 4px);
-}
-.page-loading-term {
-  position: relative; width: min(440px, 88vw); padding: 22px 24px 18px;
-  border: 1px solid rgba(34, 211, 238, 0.55); border-radius: 10px;
-  background: linear-gradient(155deg, rgba(8, 14, 30, 0.97), rgba(6, 6, 18, 0.97));
-  box-shadow: 0 0 40px rgba(34, 211, 238, 0.22), 0 20px 60px rgba(0, 0, 0, 0.7);
-}
-.page-loading-term::before, .page-loading-term::after {
-  content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--cyan);
-}
-.page-loading-term::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
-.page-loading-term::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
-.page-loading-head {
-  display: flex; align-items: center; gap: 9px; padding-bottom: 12px; margin-bottom: 12px;
-  border-bottom: 1px dashed rgba(34, 211, 238, 0.28);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.page-loading-head b { font-size: 0.76rem; letter-spacing: 0.08em; color: #fff; }
-.page-loading-lamp {
-  width: 9px; height: 9px; border-radius: 50%; background: #39ff9d;
-  box-shadow: 0 0 12px #39ff9d; animation: pulse 1s infinite;
-}
-.page-loading-code { margin-left: auto; font-size: 0.6rem; letter-spacing: 0.14em; color: var(--cyan); }
-.page-loading-lines { display: grid; gap: 5px; }
-.page-loading-lines p {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem; letter-spacing: 0.03em; color: #9fd9e8;
-  opacity: 0; animation: pl-line 0.3s ease forwards;
-}
-.page-loading-lines p:nth-child(1) { animation-delay: 0.05s; }
-.page-loading-lines p:nth-child(2) { animation-delay: 0.18s; }
-.page-loading-lines p:nth-child(3) { animation-delay: 0.32s; }
-.page-loading-lines p:nth-child(4) { animation-delay: 0.48s; }
-.page-loading-lines .page-loading-ok { color: #39ff9d; }
-@keyframes pl-line { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-.page-loading-track { height: 4px; margin-top: 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.page-loading-track i {
-  display: block; height: 100%; width: 0; border-radius: 999px;
-  background: linear-gradient(90deg, var(--red), var(--purple), var(--cyan));
-  box-shadow: 0 0 12px var(--glow-cyan);
-  animation: pl-bar 0.95s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
-}
-@keyframes pl-bar { to { width: 100%; } }
-.page-loading-foot {
-  margin-top: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.6rem; letter-spacing: 0.1em; color: var(--text-dim); text-align: right;
-}
-
-/* ---------- 6. 站点状态仪表盘 ---------- */
+/* ---------- 3. 站点状态仪表盘 ---------- */
 .sd-panel {
   position: relative; padding: 22px 24px 18px; border-radius: 14px;
   border: 1px solid var(--border-bright);
@@ -2622,15 +2540,13 @@ html.nav-loading-active .page-loading-static {
 /* ---------- 系统感知层：动效降级 ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ach-halo, .ach-sweep::after, .ach-seal-ring, .ach-seal-star, .ach-toast-icon,
-  .gb-status-lamp, .sd-lamp i, .sd-cell-led, .sd-foot-blink, .page-loading-lamp { animation: none; }
+  .gb-status-lamp, .sd-lamp i, .sd-cell-led, .sd-foot-blink { animation: none; }
   .achievement.is-lit .badge, .achievement.celebrating, .achievement.celebrating .ach-halo,
-  .ach-burst i, .ach-toast-inner, .ach-toast-bar, .sd-ring-value, .sd-cell,
-  .page-loading-lines p, .page-loading-track i { animation: none; }
+  .ach-burst i, .ach-toast-inner, .ach-toast-bar, .sd-ring-value, .sd-cell { animation: none; }
   .achievement.celebrating { box-shadow: 0 0 26px rgba(34, 211, 238, 0.45); }
   .achievement.celebrating .ach-halo { opacity: 0; }
   .ach-burst { display: none; }
-  .ach-toast-inner, .page-loading-lines p { opacity: 1; }
-  .page-loading-track i { width: 100%; }
+  .ach-toast-inner { opacity: 1; }
   .sd-ring-value { stroke-dashoffset: var(--target); }
   .sd-cell:hover, .achievement:hover { transform: none; }
 }
