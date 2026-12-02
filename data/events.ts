@@ -218,16 +218,44 @@ export interface Personality {
   suit: string;        // 花色符号
   name: string;        // 人格名字
   color: "red" | "black" | "joker";
-  detail: string[];    // 人格介绍（待用户提供，当前占位）
+  role?: string;       // 身份定位（如"现用主要身份"）
+  origin?: string;     // 名称来历
+  detail: string[];    // 人格介绍
+  signature?: string;  // 一句话签名
   easterEgg?: boolean; // 小王彩蛋
 }
 
 export const personalities: Personality[] = [
-  { card: "K", suit: "♠", name: "至不渝", color: "black", detail: ["档案暂未接入。"] },
-  { card: "Q", suit: "♥", name: "花田岚", color: "red", detail: ["档案暂未接入。"] },
-  { card: "A", suit: "♠", name: "文照澜", color: "black", detail: ["档案暂未接入。"] },
-  { card: "J", suit: "♦", name: "蟹柳老祖", color: "red", detail: ["档案暂未接入。"] },
-  { card: "大王", suit: "★", name: "爱别离", color: "joker", detail: ["档案暂未接入。"] },
+  {
+    card: "K", suit: "♠", name: "至不渝", color: "black",
+    role: "现用主要身份",
+    detail: ["各平台游戏社交账号同名，使用时间最久的名称。"],
+    signature: "至死不渝还没死呢……",
+  },
+  {
+    card: "Q", suit: "♥", name: "花田岚", color: "red",
+    role: "专属名称",
+    detail: ["QQ、金铲铲等专属名称，自家 OC 曾用名。"],
+    signature: "3-2拉7，4-2拉8 速转84盗宗",
+  },
+  {
+    card: "A", suit: "♠", name: "文照澜", color: "black",
+    role: "快递专用名",
+    detail: ["快递专用名，灵感自游戏《未来人生》，游戏里第一代主角丈夫。"],
+    signature: "沉默是你的主色调",
+  },
+  {
+    card: "J", suit: "♦", name: "蟹柳老祖", color: "red",
+    role: "写作用名",
+    detail: ["写作用名，因笔下角色名为谢柳，而且本人爱吃蟹柳，此名诞生。"],
+    signature: "江郎才尽",
+  },
+  {
+    card: "大王", suit: "★", name: "爱别离", color: "joker",
+    role: "QQ 小号用名",
+    detail: ["QQ 小号用名，灵感来自《蛊真人》三转爱生离。"],
+    signature: "万般皆是我",
+  },
   { card: "小王", suit: "★", name: "???", color: "joker", detail: [], easterEgg: true },
 ];
 
