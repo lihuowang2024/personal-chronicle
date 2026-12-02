@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { events, identities, achievementGroups, profile } from "@/data/events";
 
 function calcSpan() {
@@ -16,6 +17,15 @@ function doneAchievements() {
 export default function Hero() {
   return (
     <header className="hero container" id="top">
+      {profile.avatar && (
+        <div className="hero-avatar-wrap">
+          <img
+            className="hero-avatar"
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}${profile.avatar}`}
+            alt={`${profile.nickname || profile.name}的头像`}
+          />
+        </div>
+      )}
       <span className="hero-badge">✦ CHRONICLE · {profile.nickname || profile.name}</span>
       <h1 className="hero-title">
         个人编年史
