@@ -1008,6 +1008,125 @@ a:hover { opacity: 0.8; }
 
 .trophy-foot { text-align: center; color: var(--text-dim); font-size: 0.72rem; margin-top: 60px; letter-spacing: 0.1em; }
 
+/* 导航 / 页脚的更新日志入口 */
+.nav-changelog {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: var(--cyan) !important; font-weight: 700; white-space: nowrap;
+  text-shadow: 0 0 12px var(--glow-cyan);
+}
+.nav-changelog:hover { opacity: 0.8; }
+.nav-changelog-ver {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em;
+  color: #04050b; background: linear-gradient(90deg, #ffd76a, #ffb020);
+  padding: 1px 7px; border-radius: 10px; text-shadow: none;
+  box-shadow: 0 0 10px rgba(255,176,32,0.5);
+}
+.footer-changelog {
+  position: relative; color: #ffd76a !important; font-weight: 700;
+  text-shadow: 0 0 12px rgba(255,176,32,0.6);
+  border-bottom: 1px dashed rgba(255,176,32,0.55); padding-bottom: 2px;
+}
+.footer-changelog:hover { opacity: 1; color: #fff !important; text-shadow: 0 0 18px #ffb020; }
+.footer-version { margin-top: 14px; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--text-dim); opacity: 0.8; }
+
+/* ============ 更新日志页面 ============ */
+.log-page {
+  min-height: 100vh; position: relative; overflow: hidden;
+  background:
+    radial-gradient(60vw 40vw at 10% -5%, rgba(34,211,238,0.12), transparent 70%),
+    radial-gradient(55vw 45vw at 92% 8%, rgba(255,176,32,0.10), transparent 70%),
+    radial-gradient(50vw 40vw at 88% 92%, rgba(153,27,27,0.18), transparent 70%),
+    radial-gradient(50vw 45vw at 3% 80%, rgba(30,58,138,0.28), transparent 70%),
+    var(--bg);
+}
+.log-inner { position: relative; z-index: 1; padding: 40px 24px 80px; max-width: 900px; }
+.log-header { text-align: center; animation: fade-up 0.6s ease both; }
+
+.log-current {
+  margin: 26px auto 0; max-width: 460px; padding: 18px 24px 20px;
+  border: 1px solid rgba(255,176,32,0.4); border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255,176,32,0.10), rgba(34,211,238,0.06));
+  box-shadow: 0 0 30px rgba(255,176,32,0.15), inset 0 0 24px rgba(255,176,32,0.05);
+}
+.log-current-label { font-size: 0.68rem; letter-spacing: 0.16em; color: #ffd76a; font-weight: 700; }
+.log-current-ver {
+  font-size: 2.6rem; font-weight: 800; line-height: 1.2; letter-spacing: 0.06em;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  background: linear-gradient(90deg, #ffd76a, #fff, #22d3ee);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255,176,32,0.45));
+}
+.log-current-sub { font-size: 0.78rem; color: var(--text-dim); }
+.log-current-sub strong { color: var(--cyan); }
+
+/* 版本规则卡 */
+.log-rules {
+  margin: 34px 0 10px; padding: 18px 22px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: rgba(14,20,38,0.6);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.log-rules-title { grid-column: 1 / -1; font-size: 0.72rem; letter-spacing: 0.14em; color: var(--cyan); font-weight: 700; margin-bottom: 2px; }
+.log-rule {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  border: 1px solid rgba(120,160,255,0.16); border-radius: 8px; background: rgba(120,160,255,0.04);
+  font-size: 0.8rem; color: var(--text-dim);
+}
+.log-rule-freq { color: #fff; font-weight: 700; font-size: 0.84rem; }
+.log-rule b { color: #ffd76a; }
+.log-rules-note { grid-column: 1 / -1; font-size: 0.72rem; color: var(--text-dim); opacity: 0.8; line-height: 1.6; }
+
+/* 时间线 */
+.log-timeline { position: relative; margin-top: 36px; padding-left: 26px; }
+.log-timeline::before {
+  content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px;
+  background: linear-gradient(180deg, #ffd76a, var(--cyan) 30%, var(--blue), rgba(120,160,255,0.15));
+  box-shadow: 0 0 12px rgba(34,211,238,0.4);
+}
+.log-item { position: relative; display: flex; margin-bottom: 16px; animation: fade-up 0.5s ease both; }
+.log-rail { position: absolute; left: -26px; top: 24px; width: 18px; display: flex; justify-content: center; }
+.log-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--bg);
+  border: 2px solid var(--blue); box-shadow: 0 0 10px var(--glow-blue);
+}
+.log-item.current .log-dot { border-color: #ffd76a; background: #ffd76a; box-shadow: 0 0 16px #ffb020; }
+
+.log-card {
+  flex: 1; padding: 16px 20px 18px;
+  border: 1px solid rgba(120,160,255,0.18); border-radius: 12px;
+  background: linear-gradient(135deg, rgba(20,28,50,0.6), rgba(8,12,24,0.7));
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.log-card:hover { transform: translateX(4px); border-color: var(--border-bright); box-shadow: 0 0 22px rgba(34,211,238,0.12); }
+.log-item.current .log-card {
+  border-color: rgba(255,176,32,0.55);
+  box-shadow: 0 0 26px rgba(255,176,32,0.18), inset 0 0 20px rgba(255,176,32,0.04);
+}
+.log-card-top { display: flex; align-items: center; gap: 12px; }
+.log-ver {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; color: var(--cyan);
+  text-shadow: 0 0 12px var(--glow-cyan);
+}
+.log-item.current .log-ver { color: #ffd76a; text-shadow: 0 0 14px rgba(255,176,32,0.6); }
+.log-now { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; color: #04050b; background: linear-gradient(90deg, #ffd76a, #ffb020); padding: 2px 9px; border-radius: 10px; box-shadow: 0 0 12px rgba(255,176,32,0.5); }
+.log-no { margin-left: auto; font-family: monospace; font-size: 0.78rem; color: var(--text-dim); opacity: 0.7; }
+.log-meta { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.log-date { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.05em; }
+.log-tag { font-size: 0.68rem; padding: 1px 9px; border: 1px solid; border-radius: 10px; font-weight: 700; }
+.log-title { font-size: 1.02rem; color: #fff; margin-top: 10px; }
+.log-item.current .log-title { color: #ffd76a; }
+.log-desc { font-size: 0.84rem; color: var(--text-dim); line-height: 1.75; margin-top: 5px; }
+
+.log-foot { text-align: center; color: var(--text-dim); font-size: 0.72rem; margin-top: 44px; letter-spacing: 0.08em; }
+
+@media (max-width: 720px) {
+  .log-rules { grid-template-columns: 1fr; }
+  .log-current-ver { font-size: 2rem; }
+  .log-inner { padding: 30px 16px 60px; }
+  .nav-changelog-ver { display: none; }
+}
+
 /* ============ 粒子溶解彩蛋 ============ */
 body.dissolved { overflow: hidden; }
 .dissolve-trigger { cursor: pointer; user-select: none; }
