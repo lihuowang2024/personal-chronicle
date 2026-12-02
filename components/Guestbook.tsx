@@ -15,6 +15,7 @@ const MAX_MESSAGES = 80;
 const LS_CACHE = "chronicle_gb_cache_v1";
 const LS_PENDING = "chronicle_gb_pending_v1";
 const LS_LAST = "chronicle_gb_last_v1";
+const LS_VISITS = "chronicle_gb_visits_v1"; // 本机访问次数（只统计当前浏览器，不代表全站访客）
 const COOLDOWN = 15000;
 
 const STYLE_NAMES = ["CYBERPUNK", "ELECTRONIC", "FUTURE", "PIXEL"] as const;
@@ -320,6 +321,12 @@ function fmtTime(ts: number) {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+function fmtClock(ts: number) {
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
 export default function Guestbook() {
   // 首屏保持空列表：种子留言里的时间戳按本地时区格式化，
   // 若参与服务端渲染会与浏览器产生 hydration 文本差异，故统一放到挂载后合并。
@@ -331,9 +338,19 @@ export default function Guestbook() {
   const [loading, setLoading] = useState(true);
   const [sync, setSync] = useState("LINKING / 正在连接信号站");
   const [notice, setNotice] = useState("");
+  const [visits, setVisits] = useState(0);
+  const [lastSync, setLastSync] = useState("—");
 
   useEffect(() => {
     let alive = true;
+    // 本机访问计数：只统计当前浏览器，明确标注，不冒充全站访客数
+    try {
+      const n = Number(localStorage.getItem(LS_VISITS) || "0") + 1;
+      localStorage.setItem(LS_VISITS, String(n));
+      if (alive) setVisits(n);
+    } catch {
+      /* 隐私模式忽略 */
+    }
     const seeds = dedupe(
       seedMessages.map((s) => ({ ...s, id: s.id || "", key: s.key || `${s.ts}-${s.seed}` }))
     );
@@ -365,6 +382,7 @@ export default function Guestbook() {
         setMessages((prev) => dedupe([...cloud, ...prev]));
         writeLS(LS_CACHE, cloud.slice(0, MAX_MESSAGES));
         setSync("SYNCED / 云端已连接");
+        setLastSync(fmtClock(Date.now()));
       } catch {
         if (alive) setSync("OFFLINE / 显示本地缓存");
       } finally {
@@ -431,6 +449,38 @@ export default function Guestbook() {
         <span className="section-sub">SIGNAL BOARD · 来自其他访客的信号</span>
       </div>
       <div className="section-line" />
+
+      {/* 状态灯：全部为真实可测数据，不编造全站访客数 */}
+      <div className="gb-status" role="group" aria-label="留言墙状态">
+        <div className={`gb-status-cell ${sync.startsWith("SYNCED") ? "ok" : sync.startsWith("OFFLINE") ? "err" : "wait"}`}>
+          <span className="gb-status-lamp" aria-hidden="true" />
+          <div className="gb-status-text">
+            <small>SIGNAL LINK / 云端链路</small>
+            <b>{sync}</b>
+          </div>
+        </div>
+        <div className="gb-status-cell">
+          <span className="gb-status-ico" aria-hidden="true">✉</span>
+          <div className="gb-status-text">
+            <small>RECEIVED / 已接收信号</small>
+            <b>{messages.length} 条</b>
+          </div>
+        </div>
+        <div className="gb-status-cell">
+          <span className="gb-status-ico" aria-hidden="true">⌂</span>
+          <div className="gb-status-text">
+            <small>LOCAL VISITS / 本机来访</small>
+            <b>{visits} 次</b>
+          </div>
+        </div>
+        <div className="gb-status-cell">
+          <span className="gb-status-ico" aria-hidden="true">⟳</span>
+          <div className="gb-status-text">
+            <small>LAST SYNC / 最近同步</small>
+            <b>{lastSync}</b>
+          </div>
+        </div>
+      </div>
 
       <div className="gb-grid">
         {/* 发射台 */}
