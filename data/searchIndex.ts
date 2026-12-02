@@ -176,6 +176,7 @@ export function buildSearchIndex(): SearchItem[] {
     ["霓虹藏馆", "NEON VAULT · 藏品陈列", "/vault/", "收藏架 废土 赛博朋克 混合改造 摄像头"],
     ["奖杯架", "TROPHIES · 奖杯陈列", "/trophies/", "黄铜 白银 钻石 顶级 奖杯"],
     ["博客", "BLOG · 随笔与日记归档", "/blog/", "随笔 日记 按时间排序 年份分组 博客手记"],
+    ["站点状态", "SYSTEM DASHBOARD · 实时数据总览", "/#dashboard", "状态仪表盘 版本 改动次数 成就完成度 藏品 留言 实时统计"],
   ];
   pages.forEach(([label, en, href, extra]) => {
     add(label, en, "页面", href, [label, en, extra, "板块入口"]);
