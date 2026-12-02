@@ -1,10 +1,16 @@
 /* eslint-disable @next/next/no-img-element */
-import { events, identities, achievementGroups, profile } from "@/data/events";
+import { events, identities, achievementGroups, profile, heroStats } from "@/data/events";
 
-function calcSpan() {
+function calcSpan(): number | string {
+  if (heroStats.spanYears !== null) return heroStats.spanYears;
   if (events.length === 0) return "—";
   const years = events.map((e) => parseInt(e.date.slice(0, 4), 10));
   return (Math.max(...years) - Math.min(...years)) || 1;
+}
+
+function momentCount(): number | string {
+  if (heroStats.moments !== null) return heroStats.moments;
+  return events.length || "—";
 }
 
 function totalAchievements() {
@@ -15,6 +21,8 @@ function doneAchievements() {
 }
 
 export default function Hero() {
+  const span = calcSpan();
+  const moments = momentCount();
   return (
     <header className="hero container" id="top">
       {profile.avatar && (
@@ -37,11 +45,11 @@ export default function Hero() {
       <p className="hero-author">— {profile.name}</p>
       <div className="hero-stats">
         <div className="stat">
-          <span className="stat-num">{calcSpan()}<em>{events.length ? "年" : ""}</em></span>
+          <span className="stat-num">{span}<em>{typeof span === "number" ? "年" : ""}</em></span>
           <span className="stat-label">时间跨度</span>
         </div>
         <div className="stat">
-          <span className="stat-num">{events.length || "—"}<em>{events.length ? "件" : ""}</em></span>
+          <span className="stat-num">{moments}<em>{typeof moments === "number" ? "件" : ""}</em></span>
           <span className="stat-label">铭记时刻</span>
         </div>
         <div className="stat">
