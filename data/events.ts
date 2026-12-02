@@ -160,10 +160,9 @@ export const achievementGroups: AchievementGroup[] = [
   {
     name: "作品", subtitle: "写下来、录下来、发出去", icon: "✍️",
     achievements: [
-      { name: "第一段旋律", description: "发布第一首原创作品", icon: "🎵", done: true, date: "2024.03.15", tier: "silver" },
       { name: "百篇", description: "写满一百篇文字", icon: "📚", done: false, progress: "23 / 100", tier: "diamond" },
-      { name: "开篇", description: "发表第一篇文章", icon: "📝", done: true, date: "2019.03.10", tier: "bronze" },
-      { name: "开源", description: "发布第一个开源项目", icon: "💾", done: true, date: "2023.08.20", tier: "diamond" },
+      { name: "开篇", description: "发表第一篇文章", icon: "📝", done: true, date: "2023.06.14", tier: "bronze" },
+      { name: "桌游", description: "桌游", icon: "🎲", done: true, date: "2023.02.09", tier: "silver" },
       { name: "一万行", description: "累计写下一万行代码", icon: "⌨️", done: false, progress: "6400 / 10000", tier: "silver" },
     ],
   },
@@ -179,18 +178,10 @@ export const achievementGroups: AchievementGroup[] = [
   {
     name: "远行", subtitle: "走出去，看见别的边界", icon: "🧭",
     achievements: [
-      { name: "流浪边界", description: "独自去没有攻略的远方", icon: "🗺️", done: true, date: "2017.07.20", tier: "diamond" },
+      { name: "流浪边界", description: "独自去没有攻略的远方", icon: "🗺️", done: true, date: "2025.08.14", tier: "diamond" },
       { name: "登顶时刻", description: "登顶高山或站上悬崖", icon: "⛰️", done: false, tier: "silver" },
-      { name: "昼夜交替", description: "为一次日出熬个通宵", icon: "🌅", done: false, tier: "bronze" },
+      { name: "昼夜交替", description: "为一次日出熬个通宵", icon: "🌅", done: true, date: "2023.01.13", tier: "bronze" },
       { name: "异乡除夕", description: "在陌生城市过一次年", icon: "🏮", done: false, tier: "silver" },
-    ],
-  },
-  {
-    name: "长跑", subtitle: "和时间比谁更耐心", icon: "⏳",
-    achievements: [
-      { name: "刻度", description: "时间轴写满五十条", icon: "📅", done: false, progress: "12 / 50", tier: "bronze" },
-      { name: "三十天", description: "连续更新三十天", icon: "🔥", done: false, progress: "8 / 30", tier: "silver" },
-      { name: "十年", description: "持续更新满十年", icon: "🏆", done: false, tier: "legendary" },
     ],
   },
   {
@@ -201,6 +192,12 @@ export const achievementGroups: AchievementGroup[] = [
       { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false, tier: "legendary" },
     ],
   },
+];
+
+// 奖杯架专属奖杯：只在奖杯架页面展示，不参与首页成就墙的分组与统计。
+export interface TrophyOnly extends Achievement { group: string; }
+export const extraTrophies: TrophyOnly[] = [
+  { name: "音乐发烧友", description: "网易云注册满1000天", icon: "🎧", done: true, tier: "silver", group: "音乐" },
 ];
 
 // ============ 隐藏成就（密钥解锁后展示）============
@@ -351,4 +348,8 @@ export const changelog: ChangeLog[] = [
   { date: "2026.12.02", tag: "内容", title: "首页统计数值", desc: "按指定值固定显示：时间跨度 18 年、铭记时刻 5 件；两项均支持改为自动从动态数据计算。" },
   { date: "2026.12.02", tag: "内容", title: "成就墙状态调整", desc: "「赛博基建」解锁日期改为 2026.12.01；「照片墙」调整为已解锁状态。" },
   { date: "2026.12.02", tag: "站点", title: "赛博留言墙", desc: "新增留言墙区块：可匿名或署名留言，云端共享、本地兜底与静态种子三重保障；随机生成赛博朋克 / 电子 / 未来 / 像素四种风格像素头像，导航加入口。" },
+  { date: "2026.12.02", tag: "内容", title: "成就区域精简与校准", desc: "删除「长跑」分组；「作品」移除「第一段旋律」「开源」、新增「桌游」(2023.02.09)，「开篇」时间改为 2023.06.14；「远行」中「流浪边界」改为 2025.08.14、「昼夜交替」解锁于 2023.01.13。" },
+  { date: "2026.12.02", tag: "内容", title: "新增「音乐发烧友」奖杯", desc: "奖杯架新增「音乐发烧友」，介绍「网易云注册满1000天」；仅在奖杯架展示，不改动首页成就墙分组。" },
+  { date: "2026.12.02", tag: "音乐", title: "播放器改为手动触发", desc: "取消点页面别处续播与自动播放，仅点击右上角唱片播放 / 暂停；「更新日志」页面进入时自动播放，其他页面不自动播放。" },
+  { date: "2026.12.02", tag: "视觉", title: "留言墙像素图标", desc: "随机噪点头像改为预设的未来风像素图案（机器人、星球、山月、城市、火箭等小物件与风景），按 seed 确定性分配并保留四套霓虹配色。" },
 ];
