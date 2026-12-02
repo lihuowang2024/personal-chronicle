@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 
 /**
  * 页面切换时的「数据加载中」终端字幕。
- * 三个触发源：
- *  1. 站内跨页链接点击（capture 阶段）——目录里的原生 <a> 整页跳转 / Next Link
- *  2. usePathname 变化（跳过首次）——Next 客户端路由完成
- *  3. 会话标记——整页导航后新文档挂载时补显示一次，
- *     否则字幕只会在旧页面一闪而过、刷新后看不到
+ *
+ * 两种导航方式分别处理：
+ *  · 客户端路由（Next Link / router.push）：pathname 变化时由本组件显示字幕；
+ *    同时在点击时写入会话标记并在这里清除，避免残留。
+ *  · 整页导航（目录里的原生 <a>）：文档会重新加载、React 水合在慢网络下可能要十几秒，
+ *    所以由 layout.tsx 里的同步内联脚本读取会话标记、立即点亮静态字幕层（不依赖 JS chunk）。
+ *
  * 同页 hash 锚点、外链、新标签页、下载均不触发。
  * 字幕层 pointer-events:none，绝不拦截点击或触摸。
  */
@@ -21,7 +23,6 @@ export default function PageTransition() {
   const [visible, setVisible] = useState(false);
   const [seq, setSeq] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clearNavTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const first = useRef(true);
   const lastPath = useRef(pathname);
 
@@ -34,23 +35,9 @@ export default function PageTransition() {
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
-    if (clearNavTimer.current) clearTimeout(clearNavTimer.current);
   }, []);
 
-  // 整页导航后新文档挂载：读到标记则补显示一次字幕
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(NAV_KEY) === "1") {
-        sessionStorage.removeItem(NAV_KEY);
-        show();
-      }
-    } catch {
-      /* 隐私模式忽略 */
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // 客户端路由：pathname 变化时显示（首次挂载不显示）
+  // 客户端路由：pathname 变化时显示（首次挂载不显示），并清掉整页导航标记
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -59,11 +46,12 @@ export default function PageTransition() {
     }
     if (lastPath.current !== pathname) {
       lastPath.current = pathname;
+      try { sessionStorage.removeItem(NAV_KEY); } catch { /* ignore */ }
       show();
     }
   }, [pathname, show]);
 
-  // 站内链接点击：立即显示（整页导航场景，旧页面卸载前可见）
+  // 点击站内跨页链接：先写标记（整页导航时交给新文档的内联脚本），再立即显示字幕
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -77,14 +65,7 @@ export default function PageTransition() {
       try { url = new URL(href, location.href); } catch { return; }
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.search === location.search) return; // 同页锚点
-      // 标记：整页导航时本 timer 随文档销毁，标记留给新页面；客户端路由时会被清除
-      try {
-        sessionStorage.setItem(NAV_KEY, "1");
-        if (clearNavTimer.current) clearTimeout(clearNavTimer.current);
-        clearNavTimer.current = setTimeout(() => {
-          try { sessionStorage.removeItem(NAV_KEY); } catch { /* ignore */ }
-        }, 500);
-      } catch { /* 隐私模式忽略 */ }
+      try { sessionStorage.setItem(NAV_KEY, "1"); } catch { /* 隐私模式忽略 */ }
       show();
     };
     document.addEventListener("click", onClick, true);
@@ -94,7 +75,7 @@ export default function PageTransition() {
   if (!visible) return null;
 
   return (
-    <div className="page-loading" aria-hidden="true" key={seq}>
+    <div className="page-loading page-loading-react" aria-hidden="true" key={seq}>
       <div className="page-loading-scan" />
       <div className="page-loading-term">
         <div className="page-loading-head">
