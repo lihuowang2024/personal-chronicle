@@ -20,6 +20,30 @@ export const profile = {
   links: [{ label: "GitHub", url: "https://github.com/lihuowang2024" }],
 };
 
+// ============ 友情站点 ============
+// 「关于本站」展示的友链。介绍依据友站公开页面客观描述，不虚构内容。
+export interface FriendSite {
+  name: string;      // 站点名称
+  display: string;   // 展示的域名
+  url: string;       // 点击跳转的完整地址
+  tag: string;       // 标签
+  intro: string[];   // 几句介绍
+}
+
+export const friendSites: FriendSite[] = [
+  {
+    name: "我的编年史",
+    display: "sink.shanxiaoxia.cn",
+    url: "https://sink.shanxiaoxia.cn/",
+    tag: "友情站点 · FRIEND SITE",
+    intro: [
+      "同样是一座把过往摊开在网上的个人编年史，按时间线记录不同身份下的纪事。",
+      "站里以身份为线索，收录说唱、视频等作品与最新动态，也有一面成就墙。",
+      "本站最初的风格与分类，正是参考这座友站而来。",
+    ],
+  },
+];
+
 // 首页四项统计中的前两项：按用户指定值固定显示。
 // 若把某项改为 null，则该项恢复为自动从 events 计算（时间跨度=首尾年份差，铭记时刻=动态条数）。
 export const heroStats: { spanYears: number | null; moments: number | null } = {
@@ -216,9 +240,9 @@ export const achievementGroups: AchievementGroup[] = [
     name: "远行", subtitle: "走出去，看见别的边界", icon: "🧭",
     achievements: [
       { name: "流浪边界", description: "独自去没有攻略的远方", icon: "🗺️", done: true, date: "2025.08.14", tier: "diamond" },
-      { name: "登顶时刻", description: "登顶高山或站上悬崖", icon: "⛰️", done: false, tier: "silver" },
+      { name: "登顶时刻", description: "登顶高山或站上悬崖", icon: "⛰️", done: true, date: "2022.01.31", tier: "silver" },
       { name: "昼夜交替", description: "为一次日出熬个通宵", icon: "🌅", done: true, date: "2023.01.13", tier: "bronze" },
-      { name: "异乡除夕", description: "在陌生城市过一次年", icon: "🏮", done: false, tier: "silver" },
+      { name: "异乡除夕", description: "在陌生城市过一次年", icon: "🏮", done: true, date: "2024.03.24", tier: "silver" },
     ],
   },
   {
@@ -388,4 +412,5 @@ export const changelog: ChangeLog[] = [
   { date: "2026.12.02", tag: "交互", title: "藏馆滚动与拖拽分离", desc: "修复手指按在藏品上无法上下滑动页面的问题：藏品不再禁用浏览器原生滚动，改为 pan-y 放行纵向手势；拖拽按输入方式分流，鼠标走 Pointer 事件、触屏走非 passive Touch 事件，且仅在长按约 0.35 秒激活后才拦截滚动。长按前任何超过容差的移动都会取消拖拽候选，因此平时上下滑动完全不受影响，藏品位置仍只有长按拖动才会改变。" },
   { date: "2026.12.02", tag: "交互", title: "藏馆统计弹窗与摄像头彩蛋", desc: "「藏品总数 / 废土 / 赛博朋克 / 混合改造」四张统计卡片改为可点击按钮，点击弹出该统计的口径说明与「暂未接入」占位；左上角监控摄像头连续点击两次后电线断裂、带重力与回弹掉落至页面底部，指示灯熄灭并显示 OFFLINE / 信号中断，顶部保留断线线头与火花，再次点击可重新挂载。摄像头仅本体可点击，不影响页面上下滑动与藏品长按拖拽。" },
   { date: "2026.12.02", tag: "站点", title: "站内检索与搜索历史", desc: "首页新增赛博朋克霓虹检索终端：输入关键词实时匹配身份卡牌与独立档案页、人格牌、职业档案、成就、消消乐关卡、霓虹藏馆藏品、更新日志、最新动态与各板块入口，结果可点击直达对应位置；检索面板下方保留最近五次搜索历史，保存在本机、同词去重、可点击重搜与清空。需要密钥解锁的隐藏成就、隐藏页及相关内容不纳入索引，公开日志中涉及密钥的文字已脱敏。" },
+  { date: "2026.12.02", tag: "内容", title: "友站链接与远行成就解锁", desc: "「关于本站」新增友情站点「我的编年史」（sink.shanxiaoxia.cn），整张卡片可在新标签页跳转，并附依据友站公开页面撰写的客观介绍；友站同步纳入站内检索索引。「远行」分组的「登顶时刻」解锁于 2022.01.31、「异乡除夕」解锁于 2024.03.24，奖杯架以首页成就数据为准同步点亮这两座白银奖杯，已点亮数由 8 枚增至 10 枚（共 13 枚）。" },
 ];
