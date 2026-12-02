@@ -1,4 +1,5 @@
-import { profile } from "@/data/events";
+import Link from "next/link";
+import { profile, changelog, versionFor } from "@/data/events";
 
 const navItems = [
   { label: "首页", href: "#top" },
@@ -18,6 +19,7 @@ export default function Nav() {
           {navItems.map((item) => (
             <a key={item.href} href={item.href}>{item.label}</a>
           ))}
+          <Link href="/changelog" className="nav-changelog">更新日志 <span className="nav-changelog-ver">{versionFor(changelog.length)}</span></Link>
         </div>
       </div>
     </nav>
