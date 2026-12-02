@@ -2462,6 +2462,11 @@ body.dissolved { overflow: hidden; }
   backdrop-filter: blur(2px);
   animation: fade-in 0.16s ease both;
 }
+/* 整页导航用的静态字幕层：默认隐藏，由 layout 内联脚本给 <html> 加类点亮 */
+.page-loading-static { display: none; animation: none; }
+html.nav-loading-active .page-loading-static {
+  display: flex; animation: fade-in 0.16s ease both;
+}
 .page-loading-scan {
   position: absolute; inset: 0;
   background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(120, 160, 255, 0.045) 3px, rgba(120, 160, 255, 0.045) 4px);
