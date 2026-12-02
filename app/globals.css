@@ -1848,7 +1848,9 @@ body.dissolved { overflow: hidden; }
   padding: 16px 8px 12px; cursor: pointer; font: inherit; color: var(--text);
   border: 1px solid rgba(120,160,255,0.16); border-radius: 10px;
   background: linear-gradient(180deg, rgba(20,28,50,0.55), rgba(6,9,18,0.75));
-  touch-action: none; user-select: none; -webkit-user-select: none;
+  /* pan-y：把纵向手势交还给浏览器，保证手指按在藏品上也能正常上下滚动页面；
+     只有长按激活拖拽后，才由 JS 在非 passive touchmove 里阻止滚动 */
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
 .vault-item:hover { transform: translateY(-4px); border-color: var(--glow); box-shadow: 0 0 22px color-mix(in srgb, var(--glow) 35%, transparent); }
