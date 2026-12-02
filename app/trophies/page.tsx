@@ -5,7 +5,7 @@ import Link from "next/link";
 import Trophy from "@/components/Trophy";
 import Modal from "@/components/Modal";
 import {
-  achievementGroups, trophyTierInfo, extraTrophies,
+  achievementGroups, trophyTierInfo,
   type Achievement, type AchievementGroup, type TrophyTier,
 } from "@/data/events";
 
@@ -16,13 +16,10 @@ const tierOrder: TrophyTier[] = ["legendary", "diamond", "silver", "bronze"];
 export default function TrophiesPage() {
   const [selected, setSelected] = useState<FlatAchievement | null>(null);
 
-  // 扁平化所有成就，并打上分组名；再并入奖杯架专属奖杯
-  const all: FlatAchievement[] = [
-    ...achievementGroups.flatMap((g: AchievementGroup) =>
-      g.achievements.map((a) => ({ ...a, group: g.name }))
-    ),
-    ...extraTrophies,
-  ];
+  // 完全以首页成就墙数据为准：主页没有的奖杯，奖杯架也不展示。
+  const all: FlatAchievement[] = achievementGroups.flatMap((g: AchievementGroup) =>
+    g.achievements.map((a) => ({ ...a, group: g.name }))
+  );
 
   const total = all.length;
   const done = all.filter((a) => a.done).length;
@@ -117,7 +114,7 @@ export default function TrophiesPage() {
           );
         })}
 
-        <div className="trophy-foot">// ALL TROPHIES · 数据可在 events.ts 单一文件中维护</div>
+        <div className="trophy-foot">// ALL TROPHIES · 与首页成就墙同步，数据可在 events.ts 单一文件中维护</div>
       </div>
 
       <Modal open={!!selected} onClose={() => setSelected(null)} accent={detailTier?.glow}>
