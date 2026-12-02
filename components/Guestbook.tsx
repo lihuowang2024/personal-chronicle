@@ -29,59 +29,222 @@ const PALETTES = [
 
 type Msg = GuestMessage & { key: string };
 
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+// 未来风 / 像素风的「小物件与风景」像素图案库。
+// 每张头像由 seed 确定性选定一个图案 + 一套霓虹配色，是可辨认的图形，不是随机噪点。
+type Ink = "a" | "b" | "c" | "w";
+type Painter = (x: number, y: number) => Ink | null;
+interface Sprite { en: string; name: string; paint: Painter; }
+
+const inCircle = (x: number, y: number, cx: number, cy: number, r: number) =>
+  (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+
+const CITY_H = [3, 5, 4, 7, 6, 9, 5, 8, 4, 6, 3, 5];
+
+const SPRITES: Sprite[] = [
+  { // 机器人头
+    en: "ROBOT", name: "机器人",
+    paint: (x, y) => {
+      if ((y === 0 || y === 1) && (x === 3 || x === 8)) return "c";
+      if (y >= 2 && y <= 7 && x >= 1 && x <= 10) {
+        if (y === 2 || y === 7 || x === 1 || x === 10) return "b";
+        if (y === 4 && (x === 3 || x === 4 || x === 7 || x === 8)) return "w";
+        if (y === 6 && x >= 4 && x <= 7) return "c";
+        return "a";
+      }
+      return null;
+    },
+  },
+  { // 带环星球
+    en: "PLANET", name: "星球",
+    paint: (x, y) => {
+      const dx = x - 5.5, dy = y - 5.5, d2 = dx * dx + dy * dy;
+      if (Math.abs(dy * 0.85 + dx * 0.5) < 0.9 && d2 > 10 && d2 < 42) return "c";
+      if (d2 <= 10.5) {
+        if (dx < -0.5 && dy < -0.5) return "w";
+        if (dy > 1.2 || dx < -1.5) return "b";
+        return "a";
+      }
+      if ((x === 1 && y === 1) || (x === 10 && y === 2) || (x === 2 && y === 10)) return "w";
+      return null;
+    },
+  },
+  { // 山与月
+    en: "MOUNTAIN", name: "山月",
+    paint: (x, y) => {
+      if (inCircle(x, y, 8.5, 3, 1.7)) return (x >= 9 || y <= 2) ? "w" : "c";
+      const h = Math.max(6 - Math.abs(x - 3) * 1.25, 5 - Math.abs(x - 8.5) * 1.05, 0);
+      if (y >= 11 - h) {
+        if (h > 2 && y <= 11 - h + 0.7) return "w";
+        return (x + y) % 4 === 0 ? "b" : "a";
+      }
+      if (y === 11) return "c";
+      return null;
+    },
+  },
+  { // 霓虹城市天际线
+    en: "NEON CITY", name: "城市",
+    paint: (x, y) => {
+      const top = 11 - CITY_H[x];
+      if (y >= top) {
+        if (y === top) return "b";
+        if ((x * 3 + y * 5) % 4 === 0 && y < 11) return "w";
+        return "a";
+      }
+      if (y < 4 && (x * 7 + y * 3) % 13 === 0) return "c";
+      return null;
+    },
+  },
+  { // 火箭
+    en: "ROCKET", name: "火箭",
+    paint: (x, y) => {
+      if (x >= 4 && x <= 7) {
+        if (y === 2) return (x === 5 || x === 6) ? "a" : null;
+        if (y === 3) return "a";
+        if (y >= 4 && y <= 9) {
+          if (y === 5 && (x === 5 || x === 6)) return "w";
+          return "a";
+        }
+        if (y === 10) return "c";
+        if (y === 11 && (x === 5 || x === 6)) return "w";
+      }
+      if ((x === 3 || x === 8) && y >= 7 && y <= 9) return "b";
+      if ((x === 2 || x === 9) && y === 9) return "c";
+      return null;
+    },
+  },
+  { // 飞碟与光束
+    en: "UFO", name: "飞碟",
+    paint: (x, y) => {
+      if (y >= 2 && y <= 4 && inCircle(x, y, 5.5, 4.6, 1.9)) return "w";
+      if (y === 5 && x >= 2 && x <= 9) return "b";
+      if (y === 6 && x >= 1 && x <= 10) return "a";
+      if (y === 7 && x >= 2 && x <= 9) return (x === 3 || x === 5 || x === 8) ? "w" : "c";
+      if (y >= 8 && y <= 11 && Math.abs(x - 5.5) <= (y - 7) * 0.85 + 0.5) return "b";
+      return null;
+    },
+  },
+  { // 电子芯片
+    en: "CHIP", name: "芯片",
+    paint: (x, y) => {
+      if (x >= 3 && x <= 8 && y >= 3 && y <= 8) {
+        if (x >= 4 && x <= 7 && y >= 4 && y <= 7) return (x + y) % 3 === 0 ? "b" : "a";
+        return "c";
+      }
+      if ((y === 1 || y === 10) && x >= 4 && x <= 7 && x % 2 === 0) return "c";
+      if ((x === 1 || x === 10) && y >= 4 && y <= 7 && y % 2 === 0) return "c";
+      return null;
+    },
+  },
+  { // 磁带
+    en: "CASSETTE", name: "磁带",
+    paint: (x, y) => {
+      if (x >= 1 && x <= 10 && y >= 2 && y <= 9) {
+        if (y === 2 || y === 9 || x === 1 || x === 10) return "b";
+        if (y === 3 && x >= 2 && x <= 9) return "w";
+        if (inCircle(x, y, 4, 6.5, 1.5) || inCircle(x, y, 7.5, 6.5, 1.5)) return "c";
+        return "a";
+      }
+      return null;
+    },
+  },
+  { // 终端显示器
+    en: "TERMINAL", name: "终端",
+    paint: (x, y) => {
+      if (x >= 1 && x <= 10 && y >= 1 && y <= 8) {
+        if (x === 1 || x === 10 || y === 1 || y === 8) return "b";
+        if (y === 3 && x === 3) return "w";
+        if (y >= 3 && y <= 6 && x >= 3 && x <= 3 + ((y * 3 + x) % 5)) return "a";
+        return null;
+      }
+      if (y === 9 && (x === 5 || x === 6)) return "b";
+      if (y === 10 && x >= 3 && x <= 8) return "c";
+      return null;
+    },
+  },
+  { // 水晶 / 宝石
+    en: "CRYSTAL", name: "水晶",
+    paint: (x, y) => {
+      if (y >= 1 && y <= 10) {
+        const half = y <= 6 ? (y - 1) * 0.95 : (10 - y) * 1.15;
+        if (Math.abs(x - 5.5) <= half) {
+          if (Math.abs(x - 5.5) < 0.7) return "w";
+          return x < 5 ? "a" : "b";
+        }
+      }
+      return null;
+    },
+  },
+  { // 卫星
+    en: "SATELLITE", name: "卫星",
+    paint: (x, y) => {
+      if (x >= 5 && x <= 6 && y >= 4 && y <= 7) return "b";
+      if (((x >= 1 && x <= 4) || (x >= 7 && x <= 10)) && y >= 4 && y <= 7) return (x + y) % 2 === 0 ? "a" : "c";
+      if (y === 3 && x >= 4 && x <= 7) return "c";
+      if (y === 2 && (x === 5 || x === 6)) return "w";
+      return null;
+    },
+  },
+  { // 星芒
+    en: "STAR", name: "星芒",
+    paint: (x, y) => {
+      const ax = Math.abs(x - 5.5), ay = Math.abs(y - 5.5);
+      if ((ax <= 0.6 && ay <= 3.2) || (ay <= 0.6 && ax <= 3.2)) return "w";
+      if (ax <= 1.4 && ay <= 1.4) return "a";
+      if ((x === 1 && y === 1) || (x === 10 && y === 2) || (x === 1 && y === 10) || (x === 10 && y === 10)) return "c";
+      return null;
+    },
+  },
+  { // 云与闪电
+    en: "STORM", name: "雷雨云",
+    paint: (x, y) => {
+      if (y <= 6 && (inCircle(x, y, 4, 4, 2) || inCircle(x, y, 7.5, 4, 1.9) || inCircle(x, y, 5.5, 3, 1.8))) {
+        return y <= 3 ? "w" : "a";
+      }
+      if ((y === 7 && x >= 5 && x <= 7) || (y === 8 && x >= 4 && x <= 6) || (y === 9 && x >= 5 && x <= 6) || (y === 10 && x === 5)) return "c";
+      return null;
+    },
+  },
+];
+
+function spriteFor(seed: number): Sprite {
+  return SPRITES[Math.abs(Math.trunc(seed)) % SPRITES.length];
 }
 
-// 8x8 左右镜像像素矩阵：同一 seed 永远生成同一张头像
-function buildAvatar(seed: number) {
-  const r = rng(seed);
-  const style = ((seed % 4) + 4) % 4;
-  const pal = PALETTES[style];
+function inkColor(k: Ink, pal: (typeof PALETTES)[number]): string {
+  if (k === "w") return "#f2f8ff";
+  if (k === "a") return pal.a;
+  if (k === "b") return pal.b;
+  return pal.c;
+}
+
+// 12x12 像素图案：同一 seed 永远生成同一枚图标
+function buildAvatar(seed: number, style: number) {
+  const pal = PALETTES[((style % 4) + 4) % 4];
+  const sprite = spriteFor(seed);
   const cells: { x: number; y: number; color: string }[] = [];
-  const glitchRow = (seed % 6) + 1;
-
-  for (let y = 0; y < 8; y++) {
-    for (let x = 0; x < 4; x++) {
-      const isEye = y === 2 && (x === 1 || x === 2);
-      let on = r() > 0.5;
-      if (isEye) on = true;
-      if (style === 1 && y % 3 === 0 && r() > 0.45) on = true; // 电路横线
-      if (style === 0 && y === glitchRow && r() > 0.18) on = true; // 故障行
-      if (style === 3 && r() > 0.72) on = !on; // 像素抖动
-      if (!on) continue;
-
-      const pick = r();
-      const color = pick > 0.84 ? pal.c : pick > 0.46 ? pal.a : pal.b;
-      const left = isEye ? "#ffffff" : color;
-      const right = isEye ? "#ffffff" : r() > 0.78 ? pal.c : color;
-      cells.push({ x, y, color: left });
-      cells.push({ x: 7 - x, y, color: right });
+  for (let y = 0; y < 12; y++) {
+    for (let x = 0; x < 12; x++) {
+      const ink = sprite.paint(x, y);
+      if (!ink) continue;
+      cells.push({ x, y, color: inkColor(ink, pal) });
     }
   }
-  return { pal, style, cells };
+  return { pal, cells };
 }
 
-function CyberAvatar({ seed }: { seed: number }) {
-  const { pal, cells } = useMemo(() => buildAvatar(seed), [seed]);
+function CyberAvatar({ seed, style }: { seed: number; style: number }) {
+  const { pal, cells } = useMemo(() => buildAvatar(seed, style), [seed, style]);
   return (
-    <svg viewBox="0 0 8 8" width="100%" height="100%" shapeRendering="crispEdges" aria-hidden="true">
-      <rect width="8" height="8" fill={pal.bg} />
+    <svg viewBox="0 0 12 12" width="100%" height="100%" shapeRendering="crispEdges" aria-hidden="true">
+      <rect width="12" height="12" fill={pal.bg} />
       {cells.map((c, i) => (
         <rect key={i} x={c.x} y={c.y} width="1" height="1" fill={c.color} />
       ))}
-      <rect x="0" y={seed % 8} width="8" height="1" fill="#ffffff" opacity="0.07" />
-      <rect x="0" y="0" width="0.6" height="0.6" fill={pal.b} />
-      <rect x="7.4" y="0" width="0.6" height="0.6" fill={pal.a} />
-      <rect x="0" y="7.4" width="0.6" height="0.6" fill={pal.a} />
-      <rect x="7.4" y="7.4" width="0.6" height="0.6" fill={pal.b} />
+      <rect x="0" y={Math.abs(seed) % 12} width="12" height="1" fill="#ffffff" opacity="0.06" />
+      <rect x="0" y="0" width="0.8" height="0.8" fill={pal.b} />
+      <rect x="11.2" y="0" width="0.8" height="0.8" fill={pal.a} />
+      <rect x="0" y="11.2" width="0.8" height="0.8" fill={pal.a} />
+      <rect x="11.2" y="11.2" width="0.8" height="0.8" fill={pal.b} />
     </svg>
   );
 }
@@ -334,7 +497,7 @@ export default function Guestbook() {
           </div>
           {notice && <div className="gb-notice">{notice}</div>}
           <div className="gb-console-note">
-            // 系统将为每条信号随机生成一枚赛博像素身份头像
+            // 系统为每条信号分配一枚未来像素图标（小物件 / 风景），由编号确定、不再变化
           </div>
         </div>
 
@@ -353,13 +516,13 @@ export default function Guestbook() {
             <div className="gb-list">
               {messages.map((m) => (
                 <article className="gb-card" key={m.key}>
-                  <div className="gb-avatar">
-                    <CyberAvatar seed={m.seed} />
+                  <div className="gb-avatar" title={`${spriteFor(m.seed).name} · ${STYLE_NAMES[m.style]}`}>
+                    <CyberAvatar seed={m.seed} style={m.style} />
                   </div>
                   <div className="gb-card-body">
                     <div className="gb-card-top">
                       <span className="gb-nick">{m.nick}</span>
-                      <span className="gb-style">{STYLE_NAMES[m.style]}</span>
+                      <span className="gb-style">{spriteFor(m.seed).en} · {STYLE_NAMES[m.style]}</span>
                       <time className="gb-time">{fmtTime(m.ts)}</time>
                     </div>
                     <p className="gb-text">{m.text}</p>
