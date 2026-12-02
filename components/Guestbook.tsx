@@ -158,9 +158,9 @@ function fmtTime(ts: number) {
 }
 
 export default function Guestbook() {
-  const [messages, setMessages] = useState<Msg[]>(() =>
-    dedupe(seedMessages.map((s) => ({ ...s, id: s.id || "", key: s.key || `${s.ts}-${s.seed}` })))
-  );
+  // 首屏保持空列表：种子留言里的时间戳按本地时区格式化，
+  // 若参与服务端渲染会与浏览器产生 hydration 文本差异，故统一放到挂载后合并。
+  const [messages, setMessages] = useState<Msg[]>([]);
   const [anon, setAnon] = useState(true);
   const [name, setName] = useState("");
   const [draft, setDraft] = useState("");
@@ -171,9 +171,12 @@ export default function Guestbook() {
 
   useEffect(() => {
     let alive = true;
+    const seeds = dedupe(
+      seedMessages.map((s) => ({ ...s, id: s.id || "", key: s.key || `${s.ts}-${s.seed}` }))
+    );
     const pending = readLS(LS_PENDING);
     const cache = readLS(LS_CACHE);
-    setMessages((prev) => dedupe([...prev, ...pending, ...cache]));
+    setMessages((prev) => dedupe([...prev, ...seeds, ...pending, ...cache]));
 
     (async () => {
       // 补传上次离线时未同步的留言
