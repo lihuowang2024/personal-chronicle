@@ -2,7 +2,9 @@
 
 import {
   useCallback, useEffect, useRef, useState,
-  type CSSProperties, type PointerEvent as ReactPointerEvent,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type TouchEvent as ReactTouchEvent,
 } from "react";
 import Link from "next/link";
 import Modal from "@/components/Modal";
@@ -11,6 +13,7 @@ import { collectibles, vaultStyleInfo, type Collectible, type CollectibleShape }
 
 const LS_KEY = "chronicle-vault-order-v1";
 const LONG_PRESS_MS = 350;
+const MOVE_TOLERANCE = 10; // 长按达成前允许的手指抖动；超过即视为「浏览页面」而非拖拽
 const PER_SHELF = 4;
 const allIds = collectibles.map((c) => c.id);
 const byId = new Map(collectibles.map((c) => [c.id, c] as const));
@@ -26,6 +29,24 @@ interface DragState {
   x: number;
   y: number;
   hover: number | null;
+}
+
+interface PressState {
+  id: string;
+  from: number;
+  startX: number;
+  startY: number;
+  timer: number | null;
+  active: boolean;
+  kind: "pointer" | "touch"; // 鼠标 / 触控笔走 Pointer，触屏走原生 Touch
+}
+
+// 拖拽虚影与所有装饰层均为 pointer-events:none，可安全命中下方槽位
+function slotAt(x: number, y: number): number | null {
+  const el = document.elementFromPoint(x, y) as HTMLElement | null;
+  const slot = el?.closest?.("[data-slot]") as HTMLElement | null;
+  const raw = slot?.dataset.slot;
+  return raw !== undefined && Number.isFinite(Number(raw)) ? Number(raw) : null;
 }
 
 function VaultCamera({ watching }: { watching: boolean }) {
@@ -48,10 +69,7 @@ export default function VaultPage() {
   const [drag, setDrag] = useState<DragState | null>(null);
 
   const dragRef = useRef<DragState | null>(null);
-  const pressRef = useRef<{
-    id: string; from: number; startX: number; startY: number;
-    timer: number | null; active: boolean;
-  } | null>(null);
+  const pressRef = useRef<PressState | null>(null);
   const suppressClick = useRef(false);
 
   const setDragBoth = useCallback((next: DragState | null) => {
@@ -72,75 +90,115 @@ export default function VaultPage() {
     } catch { /* 本地数据损坏时保持默认顺序 */ }
   }, []);
 
-  // 长按拖动：全局指针监听，支持鼠标与触屏
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      const press = pressRef.current;
-      if (!press) return;
-      if (!press.active) {
-        // 长按未达成前就移动 → 取消候选，按普通浏览处理
-        if (Math.abs(e.clientX - press.startX) > 10 || Math.abs(e.clientY - press.startY) > 10) {
-          if (press.timer !== null) window.clearTimeout(press.timer);
-          pressRef.current = null;
-        }
-        return;
+  // 结束一次按压：只有「长按已激活」才允许换位
+  const finishPress = useCallback(() => {
+    const press = pressRef.current;
+    if (press && press.timer !== null) window.clearTimeout(press.timer);
+    const cur = dragRef.current;
+    if (press?.active && cur) {
+      // 拖拽结束后吞掉随后合成的 click，避免误开详情
+      suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 400);
+      const to = cur.hover;
+      if (to !== null && to !== cur.from && to >= 0 && to < allIds.length) {
+        setOrder((prev) => {
+          if (cur.from >= prev.length || to >= prev.length) return prev;
+          const next = [...prev];
+          const tmp = next[cur.from];
+          next[cur.from] = next[to];
+          next[to] = tmp;
+          try { localStorage.setItem(LS_KEY, JSON.stringify(next)); } catch { /* 忽略配额错误 */ }
+          return next;
+        });
       }
-      e.preventDefault();
-      const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
-      const slot = el?.closest?.("[data-slot]") as HTMLElement | null;
-      const raw = slot?.dataset.slot;
-      const hover = raw !== undefined && Number.isFinite(Number(raw)) ? Number(raw) : null;
-      const cur = dragRef.current;
-      if (cur) setDragBoth({ ...cur, x: e.clientX, y: e.clientY, hover });
-    };
-
-    const onUp = () => {
-      const press = pressRef.current;
-      if (press && press.timer !== null) window.clearTimeout(press.timer);
-      const cur = dragRef.current;
-      if (press?.active && cur) {
-        // 长按拖拽结束：吞掉随后的 click，避免误开详情
-        suppressClick.current = true;
-        window.setTimeout(() => { suppressClick.current = false; }, 350);
-        const to = cur.hover;
-        if (to !== null && to !== cur.from && to >= 0 && to < allIds.length) {
-          setOrder((prev) => {
-            if (cur.from >= prev.length || to >= prev.length) return prev;
-            const next = [...prev];
-            const tmp = next[cur.from];
-            next[cur.from] = next[to];
-            next[to] = tmp;
-            try { localStorage.setItem(LS_KEY, JSON.stringify(next)); } catch { /* 忽略配额错误 */ }
-            return next;
-          });
-        }
-      }
-      pressRef.current = null;
-      setDragBoth(null);
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: false });
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-    };
+    }
+    pressRef.current = null;
+    setDragBoth(null);
   }, [setDragBoth]);
 
-  const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>, id: string, index: number) => {
-    if (e.button !== 0) return;
-    const press = {
-      id, from: index, startX: e.clientX, startY: e.clientY,
-      timer: null as number | null, active: false,
+  // 开始一次按压候选；350ms 后仍未移动才升级为拖拽
+  const beginPress = useCallback((kind: PressState["kind"], id: string, index: number, x: number, y: number) => {
+    const press: PressState = {
+      id, from: index, startX: x, startY: y,
+      timer: null, active: false, kind,
     };
     pressRef.current = press;
     press.timer = window.setTimeout(() => {
       if (pressRef.current !== press) return;
       press.active = true;
-      setDragBoth({ id, from: index, x: press.startX, y: press.startY, hover: index });
+      setDragBoth({ id, from: index, x, y, hover: index });
     }, LONG_PRESS_MS);
+  }, [setDragBoth]);
+
+  useEffect(() => {
+    // 长按未激活时的移动：一旦超过容差就取消候选，完全不拦截 → 页面正常上下滚动
+    const beforeActive = (x: number, y: number): boolean => {
+      const press = pressRef.current;
+      if (!press || press.active) return press?.active ?? false;
+      if (Math.abs(x - press.startX) > MOVE_TOLERANCE || Math.abs(y - press.startY) > MOVE_TOLERANCE) {
+        if (press.timer !== null) window.clearTimeout(press.timer);
+        pressRef.current = null;
+      }
+      return false;
+    };
+
+    const afterActive = (x: number, y: number) => {
+      const cur = dragRef.current;
+      if (cur) setDragBoth({ ...cur, x, y, hover: slotAt(x, y) });
+    };
+
+    // —— 鼠标 / 触控笔：Pointer Events ——
+    const onPointerMove = (e: PointerEvent) => {
+      const press = pressRef.current;
+      if (!press || press.kind !== "pointer") return;
+      if (!beforeActive(e.clientX, e.clientY)) return;
+      e.preventDefault();
+      afterActive(e.clientX, e.clientY);
+    };
+    const onPointerUp = () => {
+      if (pressRef.current?.kind === "pointer") finishPress();
+    };
+
+    // —— 触屏：原生 Touch Events（非 passive，仅在长按激活后才可阻止滚动）——
+    const onTouchMove = (e: TouchEvent) => {
+      const press = pressRef.current;
+      if (!press || press.kind !== "touch") return;
+      const t = e.touches[0];
+      if (!t) return;
+      if (!beforeActive(t.clientX, t.clientY)) return; // 未激活 → 不 preventDefault，滚动不受限
+      if (e.cancelable) e.preventDefault();              // 已激活 → 阻止滚动，进入拖拽
+      afterActive(t.clientX, t.clientY);
+    };
+    const onTouchEnd = () => {
+      if (pressRef.current?.kind === "touch") finishPress();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
+    window.addEventListener("touchcancel", onTouchEnd);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [finishPress, setDragBoth]);
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>, id: string, index: number) => {
+    if (e.pointerType === "touch") return; // 触屏交给 onTouchStart，避免双重计时
+    if (e.button !== 0) return;
+    beginPress("pointer", id, index, e.clientX, e.clientY);
+  };
+
+  const onTouchStart = (e: ReactTouchEvent<HTMLButtonElement>, id: string, index: number) => {
+    const t = e.touches[0];
+    if (!t) return;
+    beginPress("touch", id, index, t.clientX, t.clientY);
   };
 
   const openDetail = (c: Collectible) => {
@@ -186,7 +244,7 @@ export default function VaultPage() {
           <span className="vault-notice-dot" />
           {watching
             ? "⚠ 监控已激活 · 检测到藏品位移，摄像头正在记录"
-            : "◈ 长按藏品约 0.35 秒后拖动，可交换陈列位置（自动保存在本机）"}
+            : "◈ 页面可自由上下滑动；仅长按藏品约 0.35 秒后才可拖动换位（自动保存在本机）"}
         </div>
 
         {rows.map((start, row) => (
@@ -213,6 +271,7 @@ export default function VaultPage() {
                       className={`vault-item shape-${c.shape}`}
                       style={{ "--glow": c.glow, "--style-color": info.color } as CSSProperties}
                       onPointerDown={(e) => onPointerDown(e, c.id, index)}
+                      onTouchStart={(e) => onTouchStart(e, c.id, index)}
                       onClick={() => openDetail(c)}
                       aria-label={`查看藏品 ${c.name} 详情，长按可拖动`}
                     >
