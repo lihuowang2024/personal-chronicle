@@ -79,7 +79,7 @@ export default function Achievements() {
               <span className="group-icon">{group.icon}</span>
               <span className="group-name">{group.name}</span>
               <span className="group-sub">/ {group.subtitle}</span>
-              <span className="group-count">{groupDone} / {group.achievements.length}</span>
+              <span className="group-count">{isHiddenGroup ? "密钥解锁" : `${groupDone} / ${group.achievements.length}`}</span>
             </div>
             <div className="group-grid">
               {group.achievements.map((a, i) => (
