@@ -8,6 +8,7 @@ const navItems = [
   { label: "游戏", href: "#game" },
   { label: "动态", href: "#timeline" },
   { label: "成就", href: "#achievements" },
+  { label: "留言", href: "#guestbook" },
 ];
 
 export default function Nav() {
