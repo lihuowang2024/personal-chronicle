@@ -152,9 +152,9 @@ export const achievementGroups: AchievementGroup[] = [
   {
     name: "建造", subtitle: "把东西从没有变成有", icon: "🏗️",
     achievements: [
-      { name: "赛博基建", description: "上线自己的编年史网站", icon: "🌐", done: true, date: "2025.01.01", tier: "legendary", detail: ["把这座霓虹编年史从零搭起来，是一枚值得点亮的徽章。"] },
+      { name: "赛博基建", description: "上线自己的编年史网站", icon: "🌐", done: true, date: "2026.12.01", tier: "legendary", detail: ["把这座霓虹编年史从零搭起来，是一枚值得点亮的徽章。"] },
       { name: "推倒重来", description: "把整站拆掉重搭一次", icon: "♻️", done: false, tier: "bronze" },
-      { name: "照片墙", description: "建立第一面照片墙", icon: "🖼️", done: false, tier: "silver" },
+      { name: "照片墙", description: "建立第一面照片墙", icon: "🖼️", done: true, tier: "silver" },
     ],
   },
   {
@@ -349,4 +349,6 @@ export const changelog: ChangeLog[] = [
   { date: "2026.12.02", tag: "站点", title: "更新日志页面", desc: "新增「更新日志」入口与独立页面，建立从 v0.001 起、每次改动自动递增的版本号体系。" },
   { date: "2026.12.02", tag: "内容", title: "设置个人头像", desc: "首屏开篇新增个人头像，配旋转霓虹环与圆形裁剪，接入上传的图片资源。" },
   { date: "2026.12.02", tag: "内容", title: "首页统计数值", desc: "按指定值固定显示：时间跨度 18 年、铭记时刻 5 件；两项均支持改为自动从动态数据计算。" },
+  { date: "2026.12.02", tag: "内容", title: "成就墙状态调整", desc: "「赛博基建」解锁日期改为 2026.12.01；「照片墙」调整为已解锁状态。" },
+  { date: "2026.12.02", tag: "站点", title: "赛博留言墙", desc: "新增留言墙区块：可匿名或署名留言，云端共享、本地兜底与静态种子三重保障；随机生成赛博朋克 / 电子 / 未来 / 像素四种风格像素头像，导航加入口。" },
 ];
