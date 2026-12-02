@@ -8,6 +8,7 @@ import Game from "@/components/Game";
 import Timeline from "@/components/Timeline";
 import Achievements from "@/components/Achievements";
 import Guestbook from "@/components/Guestbook";
+import SystemDashboard from "@/components/SystemDashboard";
 import About from "@/components/About";
 import DissolveTrigger from "@/components/DissolveTrigger";
 import Link from "next/link";
@@ -26,6 +27,7 @@ export default function Home() {
       <Timeline />
       <Achievements />
       <Guestbook />
+      <SystemDashboard />
       <About />
       <footer className="footer">
         <div className="container">
