@@ -6,6 +6,7 @@ import Career from "@/components/Career";
 import Game from "@/components/Game";
 import Timeline from "@/components/Timeline";
 import Achievements from "@/components/Achievements";
+import Guestbook from "@/components/Guestbook";
 import DissolveTrigger from "@/components/DissolveTrigger";
 import Link from "next/link";
 import { events, profile, changelog, versionFor } from "@/data/events";
@@ -21,6 +22,7 @@ export default function Home() {
       <Game />
       <Timeline />
       <Achievements />
+      <Guestbook />
       <footer className="footer">
         <div className="container">
           <p>⬡ <DissolveTrigger className="footer-sig">{profile.title}</DissolveTrigger> · 由 {events.length} 段记忆组成</p>
