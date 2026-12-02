@@ -1755,6 +1755,60 @@ body.dissolved { overflow: hidden; }
 .about-note { margin-top: 16px; font-size: 0.74rem; color: var(--text-dim); opacity: 0.8; letter-spacing: 0.04em; }
 @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } }
 
+/* ---- 友情站点 · FRIEND SITE ---- */
+.about-friend { margin-top: 28px; }
+.about-friend-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.about-friend-head .about-kicker { margin-bottom: 0; }
+.about-friend-status { display: inline-flex; align-items: center; gap: 7px; font-size: 0.64rem; letter-spacing: 0.14em; color: var(--cyan); }
+.about-friend-status i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: friend-led 2s ease-in-out infinite; }
+@keyframes friend-led { 50% { opacity: 0.3; } }
+.about-friend-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.friend-card {
+  position: relative; display: block; overflow: hidden; text-decoration: none; color: inherit;
+  border: 1px solid rgba(34,211,238,0.32); border-radius: 12px;
+  background: linear-gradient(135deg, rgba(14,20,38,0.88), rgba(24,14,44,0.74));
+  padding: 22px 26px;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.friend-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.55;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(34,211,238,0.045) 3px, rgba(34,211,238,0.045) 4px);
+}
+.friend-card:hover { transform: translateY(-3px); border-color: var(--cyan); box-shadow: 0 0 28px rgba(34,211,238,0.22), inset 0 0 26px rgba(34,211,238,0.06); }
+.friend-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.friend-corner { position: absolute; width: 12px; height: 12px; border: 1px solid var(--cyan); opacity: 0.8; }
+.friend-corner-tl { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+.friend-corner-tr { top: 6px; right: 6px; border-left: 0; border-bottom: 0; }
+.friend-corner-bl { bottom: 6px; left: 6px; border-right: 0; border-top: 0; }
+.friend-corner-br { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+.friend-card-top { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+.friend-icon {
+  width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; font-size: 0.95rem;
+  color: var(--cyan); border: 1px solid rgba(34,211,238,0.45); background: rgba(34,211,238,0.09);
+  box-shadow: 0 0 14px rgba(34,211,238,0.2);
+}
+.friend-tag { font-size: 0.62rem; letter-spacing: 0.14em; color: #f472b6; border: 1px solid rgba(244,114,182,0.42); background: rgba(244,114,182,0.08); padding: 3px 9px; border-radius: 4px; }
+.friend-arrow { margin-left: auto; font-size: 1.15rem; color: var(--cyan); }
+.friend-name { position: relative; z-index: 1; font-size: 1.28rem; color: #fff; margin-top: 14px; letter-spacing: 0.03em; }
+.friend-url { position: relative; z-index: 1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; color: var(--cyan); margin-top: 6px; letter-spacing: 0.02em; text-shadow: 0 0 12px rgba(34,211,238,0.45); word-break: break-all; }
+.friend-url span { opacity: 0.5; }
+.friend-divider { height: 1px; margin: 15px 0 13px; background: linear-gradient(90deg, rgba(34,211,238,0.6), rgba(244,114,182,0.35), transparent); }
+.friend-intro { position: relative; z-index: 1; }
+.friend-intro p { font-size: 0.87rem; color: var(--text-dim); line-height: 1.85; }
+.friend-cta { position: relative; z-index: 1; margin-top: 14px; font-size: 0.72rem; letter-spacing: 0.12em; color: var(--cyan); }
+.friend-cta span { display: inline-block; transition: transform 0.2s; }
+.friend-card:hover .friend-cta span { transform: translateX(5px); }
+@media (max-width: 720px) {
+  .friend-card { padding: 18px; }
+  .friend-name { font-size: 1.15rem; }
+  .about-friend-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-friend-status i { animation: none; }
+  .friend-card, .friend-cta span { transition: none; }
+  .friend-card:hover { transform: none; }
+}
+
 /* ============ 霓虹藏馆 · NEON VAULT ============ */
 .vault-page {
   min-height: 100vh; position: relative; overflow: hidden;
