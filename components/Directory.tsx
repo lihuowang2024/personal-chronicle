@@ -6,7 +6,7 @@ import { profile } from "@/data/events";
 // 原生链接：显式带上 basePath 与尾斜杠，点击即跳转，不依赖客户端路由状态
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-// 目录 11 个入口：每个都对应真实存在的板块或页面
+// 目录 12 个入口：每个都对应真实存在的板块或页面
 const items = [
   { label: "首页",     en: "HOME",           href: `${base}/#top`,           icon: "⌂" },
   { label: "身份",     en: "IDENTITIES",     href: `${base}/#identities`,    icon: "◈" },
@@ -54,12 +54,16 @@ export default function Directory() {
             <div className="dir-head">
               <div>
                 <span className="dir-head-code">// DIRECTORY · 站点目录</span>
-                <span className="dir-head-sub">SECURE NAVIGATION · 12 ENTRIES</span>
+                <span className="dir-head-sub">SECURE NAVIGATION · {items.length} ENTRIES</span>
               </div>
               <button className="dir-close" onClick={() => setOpen(false)} aria-label="关闭目录">✕</button>
             </div>
             <div className="dir-scan" />
-            <ul className="dir-list">
+            <ul
+              className="dir-list"
+              tabIndex={0}
+              aria-label="站点目录入口，可上下滚动"
+            >
               {items.map((it, i) => (
                 <li key={it.href}>
                   <a
@@ -75,7 +79,10 @@ export default function Directory() {
                 </li>
               ))}
             </ul>
-            <div className="dir-foot"><span className="dir-led" /> LINK ONLINE · {profile.motto}</div>
+            <div className="dir-foot">
+              <span className="dir-led" /> LINK ONLINE · {profile.motto}
+              <span className="dir-scroll-hint" aria-hidden="true">↕ 列表可上下滑动</span>
+            </div>
           </nav>
         </>
       )}
