@@ -1678,6 +1678,9 @@ body.dissolved { overflow: hidden; }
 .dir-panel {
   position: fixed; top: 68px; left: 16px; z-index: 90;
   width: min(322px, calc(100vw - 32px)); padding: 16px 14px 14px;
+  display: flex; flex-direction: column;
+  /* 面板限高：只占小半屏，12 个入口收进下方独立滚动区 */
+  max-height: min(56vh, 460px, calc(100vh - 88px));
   border: 1px solid rgba(34,211,238,0.55); border-radius: 10px;
   background: linear-gradient(160deg, rgba(10,18,36,0.98), rgba(4,6,14,0.98));
   box-shadow: 0 0 34px rgba(34,211,238,0.28), 0 24px 60px rgba(0,0,0,0.7), inset 0 0 30px rgba(34,211,238,0.05);
@@ -1696,6 +1699,7 @@ body.dissolved { overflow: hidden; }
 .dir-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
   padding: 2px 6px 12px; border-bottom: 1px solid rgba(34,211,238,0.22); position: relative; z-index: 1;
+  flex: 0 0 auto;
 }
 .dir-head-code { display: block; font-size: 0.74rem; letter-spacing: 0.12em; color: var(--cyan); font-weight: 800; }
 .dir-head-sub { display: block; font-size: 0.6rem; letter-spacing: 0.16em; color: var(--text-dim); margin-top: 4px; }
@@ -1705,12 +1709,28 @@ body.dissolved { overflow: hidden; }
 }
 .dir-close:hover { color: #fff; border-color: var(--cyan); }
 .dir-scan {
-  position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 2;
+  /* 扫描线只做背景光带，层级压在内容之下，避免横线盖住标题文字 */
+  position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 0;
   background: linear-gradient(90deg, transparent, var(--cyan), transparent);
   box-shadow: 0 0 12px var(--cyan); animation: dir-scan 3.4s linear infinite;
 }
 @keyframes dir-scan { 0% { top: 0; opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { top: 100%; opacity: 0; } }
-.dir-list { list-style: none; display: grid; gap: 4px; margin-top: 10px; position: relative; z-index: 1; }
+/* 入口列表：面板内唯一可滚动区域，头部与底部固定不动 */
+.dir-list {
+  list-style: none; display: grid; gap: 4px; margin-top: 10px; position: relative; z-index: 1;
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 2px 6px 6px 2px;
+  scrollbar-width: thin; scrollbar-color: rgba(34,211,238,0.5) rgba(34,211,238,0.06);
+}
+.dir-list:focus-visible { outline: 1px solid rgba(34,211,238,0.6); outline-offset: 2px; border-radius: 6px; }
+.dir-list::-webkit-scrollbar { width: 6px; }
+.dir-list::-webkit-scrollbar-track { background: rgba(34,211,238,0.06); border-radius: 999px; }
+.dir-list::-webkit-scrollbar-thumb {
+  background: rgba(34,211,238,0.45); border-radius: 999px; border: 1px solid rgba(4,6,14,0.6);
+}
+.dir-list::-webkit-scrollbar-thumb:hover { background: rgba(34,211,238,0.8); }
 .dir-link {
   display: flex; align-items: center; gap: 10px; padding: 8px 10px;
   border: 1px solid transparent; border-radius: 6px; color: var(--text);
@@ -1733,9 +1753,13 @@ body.dissolved { overflow: hidden; }
 .dir-arrow { margin-left: auto; font-size: 0.8rem; color: var(--text-dim); }
 .dir-link:hover .dir-arrow { color: var(--cyan); }
 .dir-foot {
-  display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 6px 0;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 8px 6px 0;
   border-top: 1px solid rgba(34,211,238,0.18); font-size: 0.62rem; letter-spacing: 0.1em;
-  color: var(--text-dim); position: relative; z-index: 1;
+  color: var(--text-dim); position: relative; z-index: 1; flex: 0 0 auto;
+}
+.dir-scroll-hint {
+  margin-left: auto; color: var(--cyan); font-size: 0.58rem; letter-spacing: 0.08em;
+  white-space: nowrap; opacity: 0.9;
 }
 .dir-led { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: pulse 2s infinite; }
 
@@ -2022,7 +2046,8 @@ body.dissolved { overflow: hidden; }
   /* 移动端整体缩放 0.85 会同比缩小位移，这里做补偿，保证同样落到视口底部 */
   .vault-camera { --cam-scale: 0.85; --fall-y: calc((100vh - 100px) * 1.17647); }
   .vault-cam-cone { width: 220px; height: 200px; }
-  .dir-panel { top: 62px; left: 8px; }
+  /* 手机屏幕更矮，目录最多占不到半屏，其余靠上下滑动查看 */
+  .dir-panel { top: 62px; left: 8px; max-height: min(48vh, 400px, calc(100vh - 78px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .dir-scan, .vault-cam-cone, .dir-led, .vault-camera.alert .vault-cam-led, .vault-notice.alert .vault-notice-dot { animation: none; }
