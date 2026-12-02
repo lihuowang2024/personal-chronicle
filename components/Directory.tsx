@@ -19,6 +19,7 @@ const items = [
   { label: "留言板",   en: "GUESTBOOK",      href: `${base}/#guestbook`,     icon: "✎" },
   { label: "霓虹藏馆", en: "NEON VAULT",     href: `${base}/vault/`,         icon: "▤" },
   { label: "博客",     en: "BLOG",           href: `${base}/blog/`,          icon: "▦" },
+  { label: "站点状态", en: "SYSTEM STATUS",  href: `${base}/#dashboard`,     icon: "◉" },
 ];
 
 export default function Directory() {
@@ -53,7 +54,7 @@ export default function Directory() {
             <div className="dir-head">
               <div>
                 <span className="dir-head-code">// DIRECTORY · 站点目录</span>
-                <span className="dir-head-sub">SECURE NAVIGATION · 11 ENTRIES</span>
+                <span className="dir-head-sub">SECURE NAVIGATION · 12 ENTRIES</span>
               </div>
               <button className="dir-close" onClick={() => setOpen(false)} aria-label="关闭目录">✕</button>
             </div>
