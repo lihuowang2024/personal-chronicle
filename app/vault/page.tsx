@@ -41,6 +41,48 @@ interface PressState {
   kind: "pointer" | "touch"; // 鼠标 / 触控笔走 Pointer，触屏走原生 Touch
 }
 
+type StatKey = "total" | "wasteland" | "cyber" | "hybrid";
+interface StatDetail {
+  key: StatKey;
+  label: string;
+  en: string;
+  color: string;
+  value: number;
+  desc: string[];
+}
+
+// 统计口径说明：只描述当前陈列数据与分类规则，不编造收藏经历
+const STAT_META: Record<StatKey, { label: string; en: string; color: string; build: (n: number) => string[] }> = {
+  total: {
+    label: "藏品总数", en: "TOTAL ITEMS", color: "#e6f0ff",
+    build: (n) => [
+      `当前陈列架上共收录 ${n} 件藏品，分布于 3 层陈列架。`,
+      "该数字由藏馆数据自动统计，藏品增减时会同步变化。",
+    ],
+  },
+  wasteland: {
+    label: "废土", en: "WASTELAND", color: vaultStyleInfo.wasteland.color,
+    build: (n) => [
+      `废土风格藏品共 ${n} 件，以锈蚀、破损、手工拼装等外观特征归类。`,
+      "风格用于区分藏品的视觉外观，不代表藏品来源或收藏经历。",
+    ],
+  },
+  cyber: {
+    label: "赛博朋克", en: "CYBERPUNK", color: vaultStyleInfo.cyber.color,
+    build: (n) => [
+      `赛博朋克风格藏品共 ${n} 件，以霓虹、电子元件、义体等外观特征归类。`,
+      "风格用于区分藏品的视觉外观，不代表藏品来源或收藏经历。",
+    ],
+  },
+  hybrid: {
+    label: "混合改造", en: "HYBRID", color: vaultStyleInfo.hybrid.color,
+    build: (n) => [
+      `混合改造风格藏品共 ${n} 件，同时带有废土与赛博朋克的外观特征。`,
+      "风格用于区分藏品的视觉外观，不代表藏品来源或收藏经历。",
+    ],
+  },
+};
+
 // 拖拽虚影与所有装饰层均为 pointer-events:none，可安全命中下方槽位
 function slotAt(x: number, y: number): number | null {
   const el = document.elementFromPoint(x, y) as HTMLElement | null;
@@ -49,28 +91,58 @@ function slotAt(x: number, y: number): number | null {
   return raw !== undefined && Number.isFinite(Number(raw)) ? Number(raw) : null;
 }
 
-function VaultCamera({ watching }: { watching: boolean }) {
+function VaultCamera({ watching, fallen, restoring, onActivate }: {
+  watching: boolean;
+  fallen: boolean;
+  restoring: boolean;
+  onActivate: () => void;
+}) {
   return (
-    <div className={`vault-camera ${watching ? "alert" : ""}`} aria-hidden="true">
-      <div className="vault-cam-arm" />
-      <div className="vault-cam-body">
-        <div className="vault-cam-lens"><i /></div>
-        <div className="vault-cam-led" />
+    <>
+      {/* 断在顶部、仍挂着的那一截电线 */}
+      <div className={`vault-cam-stub ${fallen ? "show" : ""}`} aria-hidden="true">
+        <span className="vault-cam-stub-wire" />
+        <span className="vault-cam-stub-spark" />
+        <span className="vault-cam-stub-tag">⚡ 线路断开</span>
       </div>
-      <div className="vault-cam-cone" />
-      <div className="vault-cam-label">{watching ? "● REC / 监视中" : "○ STANDBY"}</div>
-    </div>
+      <div
+        className={`vault-camera ${watching ? "alert" : ""} ${fallen ? "fallen" : ""} ${restoring ? "restoring" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-label={fallen ? "摄像头已断线离线，点击可重新挂载" : "监控摄像头，连续点击两次可使其断线掉落"}
+        onClick={onActivate}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onActivate(); }
+        }}
+      >
+        <div className="vault-cam-arm" />
+        <div className="vault-cam-cable" />
+        <div className="vault-cam-body">
+          <div className="vault-cam-lens"><i /></div>
+          <div className="vault-cam-led" />
+        </div>
+        <div className="vault-cam-cone" />
+        <div className="vault-cam-label">
+          {fallen ? "× OFFLINE / 信号中断" : watching ? "● REC / 监视中" : "○ STANDBY"}
+        </div>
+      </div>
+    </>
   );
 }
 
 export default function VaultPage() {
   const [order, setOrder] = useState<string[]>(allIds);
   const [selected, setSelected] = useState<Collectible | null>(null);
+  const [stat, setStat] = useState<StatDetail | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [fallen, setFallen] = useState(false);
+  const [restoring, setRestoring] = useState(false);
 
   const dragRef = useRef<DragState | null>(null);
   const pressRef = useRef<PressState | null>(null);
   const suppressClick = useRef(false);
+  const lastCamClick = useRef(0);
+  const camCooldown = useRef(0);
 
   const setDragBoth = useCallback((next: DragState | null) => {
     dragRef.current = next;
@@ -206,6 +278,32 @@ export default function VaultPage() {
     setSelected(c);
   };
 
+  const openStat = (key: StatKey, value: number) => {
+    const m = STAT_META[key];
+    setStat({ key, label: m.label, en: m.en, color: m.color, value, desc: m.build(value) });
+  };
+
+  // 连续两次点击（450ms 内）→ 断线掉落；掉落后点击可重新挂载
+  const onCameraActivate = () => {
+    const now = Date.now();
+    if (restoring) return;
+    if (fallen) {
+      if (now - camCooldown.current < 1400) return; // 掉落动画期间忽略误触
+      setFallen(false);
+      setRestoring(true);
+      window.setTimeout(() => setRestoring(false), 650);
+      lastCamClick.current = 0;
+      return;
+    }
+    if (now - lastCamClick.current < 450) {
+      lastCamClick.current = 0;
+      camCooldown.current = now;
+      setFallen(true);
+    } else {
+      lastCamClick.current = now;
+    }
+  };
+
   const items = order.map((id) => byId.get(id)).filter((c): c is Collectible => !!c);
   const rows = Array.from({ length: Math.ceil(items.length / PER_SHELF) }, (_, i) => i * PER_SHELF);
   const watching = drag !== null;
@@ -222,7 +320,7 @@ export default function VaultPage() {
       <div className="trophy-cable tc-a" />
       <div className="trophy-cable tc-b" />
       <div className="trophy-cable tc-c" />
-      <VaultCamera watching={watching} />
+      <VaultCamera watching={watching} fallen={fallen} restoring={restoring} onActivate={onCameraActivate} />
 
       <div className="container vault-inner">
         <Link href="/" className="trophy-back vault-back">← 返回编年史</Link>
@@ -233,11 +331,20 @@ export default function VaultPage() {
           <p className="vault-sub">废土遗物与赛博残件 · 点击查看详情，长按拖动可重新陈列</p>
           <div className="vault-line" />
           <div className="vault-stats">
-            <div className="vstat"><strong>{items.length}</strong><span>藏品总数</span></div>
-            <div className="vstat"><strong style={{ color: vaultStyleInfo.wasteland.color }}>{counts.wasteland}</strong><span>废土</span></div>
-            <div className="vstat"><strong style={{ color: vaultStyleInfo.cyber.color }}>{counts.cyber}</strong><span>赛博朋克</span></div>
-            <div className="vstat"><strong style={{ color: vaultStyleInfo.hybrid.color }}>{counts.hybrid}</strong><span>混合改造</span></div>
+            <button type="button" className="vstat" onClick={() => openStat("total", items.length)} aria-label={`查看藏品总数统计说明，当前 ${items.length} 件`}>
+              <strong>{items.length}</strong><span>藏品总数</span>
+            </button>
+            <button type="button" className="vstat" onClick={() => openStat("wasteland", counts.wasteland)} aria-label={`查看废土风格统计说明，当前 ${counts.wasteland} 件`}>
+              <strong style={{ color: vaultStyleInfo.wasteland.color }}>{counts.wasteland}</strong><span>废土</span>
+            </button>
+            <button type="button" className="vstat" onClick={() => openStat("cyber", counts.cyber)} aria-label={`查看赛博朋克风格统计说明，当前 ${counts.cyber} 件`}>
+              <strong style={{ color: vaultStyleInfo.cyber.color }}>{counts.cyber}</strong><span>赛博朋克</span>
+            </button>
+            <button type="button" className="vstat" onClick={() => openStat("hybrid", counts.hybrid)} aria-label={`查看混合改造风格统计说明，当前 ${counts.hybrid} 件`}>
+              <strong style={{ color: vaultStyleInfo.hybrid.color }}>{counts.hybrid}</strong><span>混合改造</span>
+            </button>
           </div>
+          <p className="vault-stats-hint">◈ 点击统计卡片可查看说明</p>
         </header>
 
         <div className={`vault-notice ${watching ? "alert" : ""}`}>
@@ -298,6 +405,28 @@ export default function VaultPage() {
           <CollectibleArt kind={dragged.kind} size={96} />
         </div>
       )}
+
+      {/* 统计卡片说明 */}
+      <Modal open={!!stat} onClose={() => setStat(null)} accent={stat?.color}>
+        {stat && (
+          <div className="detail-hero vault-stat-detail" style={{ ["--glow" as string]: stat.color }}>
+            <div className="vault-stat-big">{stat.value}</div>
+            <div className="detail-role" style={{ color: stat.color }}>{stat.en} · 统计说明</div>
+            <h2 className="detail-title">{stat.label}</h2>
+            <div className="detail-divider" />
+            <div className="detail-body">
+              {stat.desc.map((p, i) => <p key={i}>{p}</p>)}
+              <p className="vault-detail-empty">该分类的详细介绍暂未接入 · 内容待补充</p>
+            </div>
+            <div className="trophy-detail-meta">
+              <span>数据来源 / 当前陈列</span>
+              <span>统计方式 / 自动计数</span>
+              <span>状态 / 已陈列</span>
+            </div>
+            <div className="detail-foot">// VAULT STAT · {stat.en}</div>
+          </div>
+        )}
+      </Modal>
 
       <Modal open={!!selected} onClose={() => setSelected(null)} accent={selected?.glow}>
         {selected && (
