@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { profile, changelog, versionFor } from "@/data/events";
+import { changelog, versionFor } from "@/data/events";
+import Directory from "@/components/Directory";
 
 const navItems = [
   { label: "首页", href: "#top" },
@@ -15,7 +16,7 @@ export default function Nav() {
   return (
     <nav className="nav" aria-label="主导航">
       <div className="nav-inner">
-        <a href="#top" className="nav-logo">⬡ {profile.title}</a>
+        <Directory />
         <div className="nav-links">
           {navItems.map((item) => (
             <a key={item.href} href={item.href}>{item.label}</a>
