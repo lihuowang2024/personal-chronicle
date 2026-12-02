@@ -1,21 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { profile } from "@/data/events";
+
+// 原生链接：显式带上 basePath 与尾斜杠，点击即跳转，不依赖客户端路由状态
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 // 目录 10 个入口：每个都对应真实存在的板块或页面
 const items = [
-  { label: "首页",     en: "HOME",           href: "/#top",            icon: "⌂" },
-  { label: "身份",     en: "IDENTITIES",     href: "/#identities",     icon: "◈" },
-  { label: "人格",     en: "PERSONALITIES",  href: "/#personalities",  icon: "♠" },
-  { label: "游戏",     en: "GAME",           href: "/#game",           icon: "▣" },
-  { label: "动态",     en: "TIMELINE",       href: "/#timeline",       icon: "≡" },
-  { label: "成就",     en: "ACHIEVEMENTS",   href: "/#achievements",   icon: "★" },
-  { label: "关于本站", en: "ABOUT",          href: "/#about",          icon: "ⓘ" },
-  { label: "更新日志", en: "CHANGELOG",      href: "/changelog",       icon: "⟳" },
-  { label: "留言板",   en: "GUESTBOOK",      href: "/#guestbook",      icon: "✎" },
-  { label: "霓虹藏馆", en: "NEON VAULT",     href: "/vault",           icon: "▤" },
+  { label: "首页",     en: "HOME",           href: `${base}/#top`,           icon: "⌂" },
+  { label: "身份",     en: "IDENTITIES",     href: `${base}/#identities`,    icon: "◈" },
+  { label: "人格",     en: "PERSONALITIES",  href: `${base}/#personalities`, icon: "♠" },
+  { label: "游戏",     en: "GAME",           href: `${base}/#game`,          icon: "▣" },
+  { label: "动态",     en: "TIMELINE",       href: `${base}/#timeline`,      icon: "≡" },
+  { label: "成就",     en: "ACHIEVEMENTS",   href: `${base}/#achievements`,  icon: "★" },
+  { label: "关于本站", en: "ABOUT",          href: `${base}/#about`,         icon: "ⓘ" },
+  { label: "更新日志", en: "CHANGELOG",      href: `${base}/changelog/`,     icon: "⟳" },
+  { label: "留言板",   en: "GUESTBOOK",      href: `${base}/#guestbook`,     icon: "✎" },
+  { label: "霓虹藏馆", en: "NEON VAULT",     href: `${base}/vault/`,         icon: "▤" },
 ];
 
 export default function Directory() {
@@ -58,7 +60,7 @@ export default function Directory() {
             <ul className="dir-list">
               {items.map((it, i) => (
                 <li key={it.href}>
-                  <Link
+                  <a
                     href={it.href}
                     className={`dir-link ${it.label === "霓虹藏馆" ? "dir-link-vault" : ""}`}
                     onClick={() => setOpen(false)}
@@ -67,7 +69,7 @@ export default function Directory() {
                     <span className="dir-icon">{it.icon}</span>
                     <span className="dir-text"><b>{it.label}</b><small>{it.en}</small></span>
                     <span className="dir-arrow">↗</span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
