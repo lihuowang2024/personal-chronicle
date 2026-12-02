@@ -29,7 +29,7 @@ export default function Achievements() {
         a.done ? "这枚徽章已经点亮。" : "这枚徽章还未解锁。",
         "更多细节暂未接入。"
       ],
-      meta: a.done ? `已解锁 ${a.date || ""}` : a.progress || "未解锁",
+      meta: a.done ? a.date ? `已解锁 ${a.date}` : "已解锁" : a.progress || "未解锁",
     });
   };
 
@@ -92,7 +92,7 @@ export default function Achievements() {
                   <div className="badge">{a.icon}</div>
                   <div className="ach-name">{a.name}</div>
                   <div className="ach-desc">{a.description}</div>
-                  <div className="ach-meta">{a.done ? `已解锁 ${a.date || ""}` : a.progress || "未解锁"}</div>
+                  <div className="ach-meta">{a.done ? a.date ? `已解锁 ${a.date}` : "已解锁" : a.progress || "未解锁"}</div>
                 </button>
               ))}
               {isHiddenGroup && (
