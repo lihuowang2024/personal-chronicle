@@ -20,6 +20,13 @@ export const profile = {
   links: [{ label: "GitHub", url: "https://github.com/lihuowang2024" }],
 };
 
+// 首页四项统计中的前两项：按用户指定值固定显示。
+// 若把某项改为 null，则该项恢复为自动从 events 计算（时间跨度=首尾年份差，铭记时刻=动态条数）。
+export const heroStats: { spanYears: number | null; moments: number | null } = {
+  spanYears: 18,  // 时间跨度（年）
+  moments: 5,     // 铭记时刻（件）
+};
+
 export const categories = {
   milestone: { label: "人生大事", color: "#f472b6" },
   study:     { label: "学业",     color: "#60a5fa" },
@@ -341,4 +348,5 @@ export const changelog: ChangeLog[] = [
   { date: "2026.12.02", tag: "内容", title: "人格牌阵补全", desc: "补全 K / Q / A / J / 大王 五张牌的身份定位、介绍与一句话签名。" },
   { date: "2026.12.02", tag: "站点", title: "更新日志页面", desc: "新增「更新日志」入口与独立页面，建立从 v0.001 起、每次改动自动递增的版本号体系。" },
   { date: "2026.12.02", tag: "内容", title: "设置个人头像", desc: "首屏开篇新增个人头像，配旋转霓虹环与圆形裁剪，接入上传的图片资源。" },
+  { date: "2026.12.02", tag: "内容", title: "首页统计数值", desc: "按指定值固定显示：时间跨度 18 年、铭记时刻 5 件；两项均支持改为自动从动态数据计算。" },
 ];
