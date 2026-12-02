@@ -1823,7 +1823,7 @@ body.dissolved { overflow: hidden; }
 /* 左上角监控摄像头 */
 .vault-camera {
   position: fixed; top: 16px; left: 16px; z-index: 70; width: 92px; pointer-events: none;
-  --cam-scale: 1; --fall-y: calc(100vh - 132px);
+  --cam-scale: 1; --fall-y: calc(100vh - 100px);
   transform: scale(var(--cam-scale)); transform-origin: top left;
 }
 .vault-cam-arm { position: absolute; top: 0; left: 42px; width: 6px; height: 18px; background: linear-gradient(#3a4a68, #1a2338); border: 1px solid rgba(120,160,255,0.3); }
@@ -1965,7 +1965,8 @@ body.dissolved { overflow: hidden; }
 @media (max-width: 720px) {
   .vault-shelf-items { grid-template-columns: repeat(2, 1fr); }
   .vault-inner { padding: 112px 16px 70px; }
-  .vault-camera { --cam-scale: 0.85; }
+  /* 移动端整体缩放 0.85 会同比缩小位移，这里做补偿，保证同样落到视口底部 */
+  .vault-camera { --cam-scale: 0.85; --fall-y: calc((100vh - 100px) * 1.17647); }
   .vault-cam-cone { width: 220px; height: 200px; }
   .dir-panel { top: 62px; left: 8px; }
 }
