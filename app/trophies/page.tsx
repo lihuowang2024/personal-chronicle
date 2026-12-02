@@ -142,7 +142,7 @@ export default function TrophiesPage() {
             </div>
             <div className="trophy-detail-meta">
               <span>归属：{selected.group}</span>
-              <span>状态：{selected.done ? `已解锁 ${selected.date || ""}` : (selected.progress || "未解锁")}</span>
+              <span>状态：{selected.done ? (selected.date ? `已解锁 ${selected.date}` : "已解锁") : (selected.progress || "未解锁")}</span>
             </div>
             <div className="detail-foot">// TROPHY FILE · {detailTier?.en}</div>
           </div>
