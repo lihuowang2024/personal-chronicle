@@ -11,4 +11,4 @@ export interface GuestMessage {
   key?: string;
 }
 
-export const seedMessages: GuestMessage[] = [{"nick": "单", "text": "火杀", "seed": 1056098088, "style": 0, "ts": 1796187016430}];
+export const seedMessages: GuestMessage[] = [{"nick": "单", "text": "火杀", "seed": 1056098088, "style": 0, "ts": 1796187016430}, {"nick": "匿名访客", "text": "梅姨是谁", "seed": 304587844, "style": 0, "ts": 1796187927975}];
