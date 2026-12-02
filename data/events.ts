@@ -56,15 +56,34 @@ export const events: ChronicleEvent[] = [];
 // ============ 身份卡牌 ============
 // 每张身份卡都有一个独立档案页：/identity/{slug}
 // 下列可选字段对应档案页的各板块；未提供时页面显示「暂未接入」占位，不编造内容。
+//
+// 关键词 / 有关条目 / 附属条目既可写成字符串，也可写成对象：
+//   { label, desc?, detail?, href? }
+//   · detail  —— 点击后弹出的详细介绍（数组，每段一行）；未提供显示「暂未接入」
+//   · href    —— 相关页面链接；配置后弹窗内出现「打开相关页面」按钮，可直接跳转
+//   · desc    —— 一句话简介
+// 不填 detail / href 时不会编造内容，只展示占位。
+export interface IdentityEntry {
+  label: string;
+  desc?: string;
+  detail?: string[];
+  href?: string;
+}
+export type IdentityKeyword = string | IdentityEntry;
+export type IdentityRelated = string | IdentityEntry;
+
 export interface IdentityTimelineItem {
   date: string;
   title: string;
   desc?: string;
+  detail?: string[];  // 该时间节点的详细介绍（点击后弹窗展示）
 }
 export interface IdentityWork {
   name: string;
   desc?: string;
   meta?: string;
+  detail?: string[];  // 作品详细介绍（点击后弹窗展示）
+  href?: string;      // 相关页面链接（配置后弹窗内可直接打开）
 }
 export interface Identity {
   name: string;
@@ -75,12 +94,12 @@ export interface Identity {
   tags: string[];
   accent: string;
   detail: string[];
-  keywords?: string[];                // 身份关键词（缺省用 tags）
+  keywords?: IdentityKeyword[];       // 身份关键词（缺省用 tags）
   intro?: string[];                   // 介绍（缺省用 detail）
   timeline?: IdentityTimelineItem[];  // 时间轴
   works?: IdentityWork[];             // 主要作品
-  related?: string[];                 // 有关条目
-  annex?: string[];                   // 附属条目
+  related?: IdentityRelated[];        // 有关条目
+  annex?: IdentityRelated[];          // 附属条目
 }
 
 export const identities: Identity[] = [
@@ -363,4 +382,5 @@ export const changelog: ChangeLog[] = [
   { date: "2026.12.02", tag: "内容", title: "成就墙精简与校准", desc: "删除「推倒重来」「登台」「一万行」及隐藏分组的三个 ??? 占位（仅保留密钥解锁入口）；「回声」解锁日期改为 2026.12.02；「建造」新增「留言板」成就，解锁于 2026.12.02。" },
   { date: "2026.12.02", tag: "站点", title: "奖杯架与成就墙同步", desc: "奖杯架完全以首页成就墙数据为准生成，移除仅陈列于奖杯架的专属奖杯（音乐发烧友等），主页删掉的奖杯同步移除。" },
   { date: "2026.12.02", tag: "交互", title: "身份卡牌独立档案页", desc: "七张身份卡由弹窗改为点击进入各自独立页面，每页含身份关键词、介绍、主要作品、时间轴、有关条目与附属条目等板块，并提供身份间互相切换的联动入口；未提供的内容留「暂未接入」占位。" },
+  { date: "2026.12.02", tag: "交互", title: "身份档案条目联动", desc: "身份关键词、主要作品、有关条目 / 附属条目点击后打开条目详情视图（可配置相关页面链接直接跳转）；时间轴移到页面最下方，每个时间节点点击后弹出详细介绍对话框。数据层预留 detail / href 字段，未提供的信息仍显示「暂未接入」。" },
 ];
