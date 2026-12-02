@@ -6,7 +6,7 @@ import { profile } from "@/data/events";
 // 原生链接：显式带上 basePath 与尾斜杠，点击即跳转，不依赖客户端路由状态
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-// 目录 10 个入口：每个都对应真实存在的板块或页面
+// 目录 11 个入口：每个都对应真实存在的板块或页面
 const items = [
   { label: "首页",     en: "HOME",           href: `${base}/#top`,           icon: "⌂" },
   { label: "身份",     en: "IDENTITIES",     href: `${base}/#identities`,    icon: "◈" },
@@ -18,6 +18,7 @@ const items = [
   { label: "更新日志", en: "CHANGELOG",      href: `${base}/changelog/`,     icon: "⟳" },
   { label: "留言板",   en: "GUESTBOOK",      href: `${base}/#guestbook`,     icon: "✎" },
   { label: "霓虹藏馆", en: "NEON VAULT",     href: `${base}/vault/`,         icon: "▤" },
+  { label: "博客",     en: "BLOG",           href: `${base}/blog/`,          icon: "▦" },
 ];
 
 export default function Directory() {
@@ -52,7 +53,7 @@ export default function Directory() {
             <div className="dir-head">
               <div>
                 <span className="dir-head-code">// DIRECTORY · 站点目录</span>
-                <span className="dir-head-sub">SECURE NAVIGATION · 10 ENTRIES</span>
+                <span className="dir-head-sub">SECURE NAVIGATION · 11 ENTRIES</span>
               </div>
               <button className="dir-close" onClick={() => setOpen(false)} aria-label="关闭目录">✕</button>
             </div>
