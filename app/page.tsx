@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
+import SearchBar from "@/components/SearchBar";
 import Identities from "@/components/Identities";
 import Personalities from "@/components/Personalities";
 import Career from "@/components/Career";
@@ -17,6 +18,7 @@ export default function Home() {
     <main>
       <Nav />
       <Hero />
+      <SearchBar />
       <Identities />
       <Personalities />
       <Career />
