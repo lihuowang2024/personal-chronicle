@@ -1,6 +1,7 @@
 import {
   profile, identities, achievementGroups, changelog, versionFor, friendSites,
 } from "@/data/events";
+import { blogPosts } from "@/data/blog";
 
 export default function About() {
   const achievementTotal = achievementGroups.reduce((n, g) => n + g.achievements.length, 0);
@@ -24,6 +25,7 @@ export default function About() {
           <ul>
             <li><span>身份档案</span><b>{identities.length} 张</b></li>
             <li><span>成就徽章</span><b>{achievementTotal} 枚</b></li>
+            <li><span>随笔日记</span><b>{blogPosts.length} 篇</b></li>
             <li><span>改动记录</span><b>{changelog.length} 次</b></li>
             <li><span>当前版本</span><b>{versionFor(changelog.length)}</b></li>
             <li><span>内容状态</span><b>持续补全中</b></li>
