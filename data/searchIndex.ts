@@ -2,7 +2,7 @@
 //  站内搜索索引
 //  · 只汇总公开内容；需要密钥解锁的隐藏内容一律不进入索引
 //  · 公开更新日志里若出现密钥 / 隐藏成就名称，做脱敏后再写入索引
-//  · 数据仍以 data/events.ts、data/vault.ts 为唯一来源，不另写一份内容
+//  · 数据以 data/events.ts、data/vault.ts、data/blog.ts 为唯一来源，不另写一份内容
 // ============================================================
 
 import {
@@ -11,6 +11,7 @@ import {
   trophyTierInfo, events, friendSites,
 } from "./events";
 import { collectibles, vaultStyleInfo } from "./vault";
+import { blogPosts } from "./blog";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -35,6 +36,7 @@ export const GROUP_COLOR: Record<string, string> = {
   "游戏": "#ef4444",
   "藏馆": "#e0913f",
   "动态": "#22d3ee",
+  "博客": "#a78bfa",
   "页面": "#22d3ee",
 };
 
@@ -90,7 +92,7 @@ export function buildSearchIndex(): SearchItem[] {
     [profile.name, profile.nickname, profile.motto, profile.title, profile.description,
       "公开阅读", "无需登录", "首屏统计", "时间跨度 18 年", "铭记时刻 5 件"]);
   add("关于本站", "公开阅读，无需登录；未提供的信息一律标注「暂未接入」", "站点", "/#about",
-    ["关于本站", "ABOUT THIS SITE", "档案状态", "身份档案 7 张", "成就徽章", "改动记录", "持续补全中", "友情站点", "友情链接", profile.description]);
+    ["关于本站", "ABOUT THIS SITE", "档案状态", "身份档案 7 张", "成就徽章", "随笔日记", "博客", "改动记录", "持续补全中", "友情站点", "友情链接", profile.description]);
 
   // ---- 友情站点（关于本站板块内的公开链接）----
   friendSites.forEach((s) => {
@@ -142,6 +144,13 @@ export function buildSearchIndex(): SearchItem[] {
         "霓虹藏馆", "收藏架", "点击查看详情", "长按拖动换位"]);
   });
 
+  // ---- 博客随笔 / 日记（按日期自动排序，内容来自 data/blog.ts）----
+  blogPosts.forEach((p) => {
+    add(`${p.date} · ${p.title}`, p.summary || p.content[0] || "", "博客", "/blog/",
+      [p.kind, p.title, p.summary, p.content, p.tags, p.mood, p.date,
+        "博客", "随笔", "日记", "按时间排序"], p.date);
+  });
+
   // ---- 最新动态 / 时间轴 ----
   add("最新动态 / 时间轴", events.length ? `共 ${events.length} 条动态` : "暂未接入", "动态", "/#timeline",
     ["最新动态", "时间轴", flatten(events), "暂未接入"]);
@@ -166,6 +175,7 @@ export function buildSearchIndex(): SearchItem[] {
     ["留言板", "GUESTBOOK · 访客留言", "/#guestbook", "匿名 署名 留言墙 像素头像"],
     ["霓虹藏馆", "NEON VAULT · 藏品陈列", "/vault/", "收藏架 废土 赛博朋克 混合改造 摄像头"],
     ["奖杯架", "TROPHIES · 奖杯陈列", "/trophies/", "黄铜 白银 钻石 顶级 奖杯"],
+    ["博客", "BLOG · 随笔与日记归档", "/blog/", "随笔 日记 按时间排序 年份分组 博客手记"],
   ];
   pages.forEach(([label, en, href, extra]) => {
     add(label, en, "页面", href, [label, en, extra, "板块入口"]);
