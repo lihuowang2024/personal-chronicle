@@ -719,6 +719,25 @@ a:hover { opacity: 0.8; }
 .poker-mini span:last-child { font-size: 1.1rem; }
 .detail-empty { color: var(--text-dim); font-style: italic; opacity: 0.7; }
 
+/* 人格牌一句话签名 */
+.personality-signature {
+  position: relative; margin-top: 20px; padding: 18px 22px 14px;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(167,139,250,0.08));
+  border: 1px solid rgba(120,160,255,0.28); border-radius: 12px;
+  box-shadow: inset 0 0 24px rgba(34,211,238,0.06), 0 0 20px rgba(59,130,246,0.12);
+}
+.personality-signature::before {
+  content: ""; position: absolute; inset: 5px; border-radius: 8px;
+  border: 1px dashed rgba(120,160,255,0.18); pointer-events: none;
+}
+.sig-mark { font-family: Georgia, serif; font-size: 1.8rem; line-height: 0.6; color: var(--cyan); vertical-align: -0.3em; text-shadow: 0 0 14px var(--glow-cyan); }
+.sig-text {
+  display: inline-block; margin: 0 8px; font-size: 1.06rem; font-weight: 700; letter-spacing: 0.03em;
+  color: #fff; text-shadow: 0 0 16px rgba(34,211,238,0.45);
+}
+.sig-by { margin-top: 10px; font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.06em; }
+
 /* 第五人格启动彩蛋 */
 .egg-overlay {
   position: fixed; inset: 0; z-index: 400;
