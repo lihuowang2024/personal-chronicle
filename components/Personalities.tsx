@@ -92,12 +92,20 @@ export default function Personalities() {
             <div className="poker-mini" style={{ color: selected.color === "red" ? "#ef4444" : selected.color === "black" ? "#e8f0ff" : "#a78bfa" }}>
               <span>{selected.card}</span><span>{selected.suit}</span>
             </div>
-            <div className="detail-role">PERSONALITY · 人格档案</div>
+            <div className="detail-role">PERSONALITY · 人格档案{selected.role ? ` · ${selected.role}` : ""}</div>
             <h2 className="detail-title">{selected.name}</h2>
             <div className="detail-divider" />
             <div className="detail-body">
               {selected.detail.length ? selected.detail.map((p, i) => <p key={i}>{p}</p>) : <p>档案暂未接入。</p>}
             </div>
+            {selected.signature && (
+              <div className="personality-signature">
+                <span className="sig-mark">“</span>
+                <span className="sig-text">{selected.signature}</span>
+                <span className="sig-mark">”</span>
+                <div className="sig-by">— {selected.name} · 一句话签名</div>
+              </div>
+            )}
             <div className="detail-foot">// {selected.card} · 人格档案</div>
           </div>
         )}
