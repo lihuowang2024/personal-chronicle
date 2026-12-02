@@ -8,7 +8,7 @@
 import {
   profile, identities, career, achievementGroups, personalities,
   gameLevels, changelog, hiddenAchievements, SECRET_CODE, versionFor,
-  trophyTierInfo, events,
+  trophyTierInfo, events, friendSites,
 } from "./events";
 import { collectibles, vaultStyleInfo } from "./vault";
 
@@ -90,7 +90,13 @@ export function buildSearchIndex(): SearchItem[] {
     [profile.name, profile.nickname, profile.motto, profile.title, profile.description,
       "公开阅读", "无需登录", "首屏统计", "时间跨度 18 年", "铭记时刻 5 件"]);
   add("关于本站", "公开阅读，无需登录；未提供的信息一律标注「暂未接入」", "站点", "/#about",
-    ["关于本站", "ABOUT THIS SITE", "档案状态", "身份档案 7 张", "成就徽章", "改动记录", "持续补全中", profile.description]);
+    ["关于本站", "ABOUT THIS SITE", "档案状态", "身份档案 7 张", "成就徽章", "改动记录", "持续补全中", "友情站点", "友情链接", profile.description]);
+
+  // ---- 友情站点（关于本站板块内的公开链接）----
+  friendSites.forEach((s) => {
+    add(`${s.name} · 友情站点`, s.intro.join(" "), "站点", "/#about",
+      [s.name, s.display, s.tag, s.intro, "友情站点", "友情链接", "FRIEND SITE", "sink", "关于本站"]);
+  });
 
   // ---- 身份卡牌与各自的独立档案页 ----
   identities.forEach((i) => {
