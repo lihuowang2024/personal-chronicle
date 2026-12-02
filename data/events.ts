@@ -16,7 +16,7 @@ export const profile = {
   title: "个人编年史",
   motto: "盼此生，至不渝",
   description: "把我在不同身份下做过的事、写过的话，按时间线摊开在这里。公开阅读，无需登录。",
-  avatar: "",
+  avatar: "/avatar.jpg",
   links: [{ label: "GitHub", url: "https://github.com/lihuowang2024" }],
 };
 
@@ -340,4 +340,5 @@ export const changelog: ChangeLog[] = [
   { date: "2026.12.02", tag: "站点", title: "霓虹奖杯架", desc: "成就墙新增入口，独立页面以黄铜 / 白银 / 钻石 / 顶级四种奖杯陈列全部成就，点击弹出详情。" },
   { date: "2026.12.02", tag: "内容", title: "人格牌阵补全", desc: "补全 K / Q / A / J / 大王 五张牌的身份定位、介绍与一句话签名。" },
   { date: "2026.12.02", tag: "站点", title: "更新日志页面", desc: "新增「更新日志」入口与独立页面，建立从 v0.001 起、每次改动自动递增的版本号体系。" },
+  { date: "2026.12.02", tag: "内容", title: "设置个人头像", desc: "首屏开篇新增个人头像，配旋转霓虹环与圆形裁剪，接入上传的图片资源。" },
 ];
