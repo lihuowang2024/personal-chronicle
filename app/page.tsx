@@ -7,7 +7,8 @@ import Game from "@/components/Game";
 import Timeline from "@/components/Timeline";
 import Achievements from "@/components/Achievements";
 import DissolveTrigger from "@/components/DissolveTrigger";
-import { events, profile } from "@/data/events";
+import Link from "next/link";
+import { events, profile, changelog, versionFor } from "@/data/events";
 
 export default function Home() {
   return (
@@ -28,7 +29,9 @@ export default function Home() {
             {profile.links.map((link) => (
               <a key={link.label} href={link.url} target="_blank" rel="noreferrer">{link.label}</a>
             ))}
+            <Link href="/changelog" className="footer-changelog">更新日志</Link>
           </div>
+          <p className="footer-version">当前版本 {versionFor(changelog.length)} · 共 {changelog.length} 次改动</p>
         </div>
       </footer>
     </main>
