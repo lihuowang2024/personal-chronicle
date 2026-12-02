@@ -5,7 +5,7 @@ import Link from "next/link";
 import Trophy from "@/components/Trophy";
 import Modal from "@/components/Modal";
 import {
-  achievementGroups, trophyTierInfo,
+  achievementGroups, trophyTierInfo, extraTrophies,
   type Achievement, type AchievementGroup, type TrophyTier,
 } from "@/data/events";
 
@@ -16,10 +16,13 @@ const tierOrder: TrophyTier[] = ["legendary", "diamond", "silver", "bronze"];
 export default function TrophiesPage() {
   const [selected, setSelected] = useState<FlatAchievement | null>(null);
 
-  // 扁平化所有成就，并打上分组名
-  const all: FlatAchievement[] = achievementGroups.flatMap((g: AchievementGroup) =>
-    g.achievements.map((a) => ({ ...a, group: g.name }))
-  );
+  // 扁平化所有成就，并打上分组名；再并入奖杯架专属奖杯
+  const all: FlatAchievement[] = [
+    ...achievementGroups.flatMap((g: AchievementGroup) =>
+      g.achievements.map((a) => ({ ...a, group: g.name }))
+    ),
+    ...extraTrophies,
+  ];
 
   const total = all.length;
   const done = all.filter((a) => a.done).length;
