@@ -2,7 +2,7 @@
 //  个人编年史 · 数据文件（霓虹互动版）
 //  日常维护只改这一个文件：
 //    1. profile       —— 个人信息
-//    2. identities    —— 身份卡牌（点击可看详情）
+//    2. identities    —— 身份卡牌（点击进入各自的独立档案页）
 //    3. career        —— 职业档案（点击可看详情）
 //    4. events        —— 最新动态（当前暂未接入）
 //    5. achievementGroups —— 成就墙（点击可看详情）
@@ -54,55 +54,74 @@ export interface ChronicleEvent {
 export const events: ChronicleEvent[] = [];
 
 // ============ 身份卡牌 ============
+// 每张身份卡都有一个独立档案页：/identity/{slug}
+// 下列可选字段对应档案页的各板块；未提供时页面显示「暂未接入」占位，不编造内容。
+export interface IdentityTimelineItem {
+  date: string;
+  title: string;
+  desc?: string;
+}
+export interface IdentityWork {
+  name: string;
+  desc?: string;
+  meta?: string;
+}
 export interface Identity {
   name: string;
+  slug: string;          // 独立档案页 URL 标识（英文，稳定不变）
   avatar: string;
   role: string;
   tagline: string;
   tags: string[];
   accent: string;
   detail: string[];
+  keywords?: string[];                // 身份关键词（缺省用 tags）
+  intro?: string[];                   // 介绍（缺省用 detail）
+  timeline?: IdentityTimelineItem[];  // 时间轴
+  works?: IdentityWork[];             // 主要作品
+  related?: string[];                 // 有关条目
+  annex?: string[];                   // 附属条目
 }
 
 export const identities: Identity[] = [
   {
-    name: "李冠峤", avatar: "🖤", role: "本我 · ORIGINAL",
+    name: "李冠峤", slug: "original", avatar: "🖤", role: "本我 · ORIGINAL",
     tagline: "不在台上、不在镜头里的那个，平时的我。",
     tags: ["本人", "日常"], accent: "#22d3ee",
     detail: ["本我档案暂未接入。", "这里将记录台下与镜头之外的日常片段。"],
   },
   {
-    name: "至不渝", avatar: "⚡", role: "创作者 · CREATOR",
+    name: "至不渝", slug: "creator", avatar: "⚡", role: "创作者 · CREATOR",
     tagline: "盼此生，至不渝。把想法写成代码、写成文字的那个我。",
     tags: ["创作", "技术"], accent: "#a78bfa",
     detail: ["创作档案暂未接入。", "这里将收录代码、文字与一切未完成的念头。"],
   },
   {
-    name: "旅人", avatar: "🧭", role: "远行者 · WANDERER",
+    name: "旅人", slug: "wanderer", avatar: "🧭", role: "远行者 · WANDERER",
     tagline: "在路上，去看没见过的边界。",
     tags: ["旅行", "远方"], accent: "#fbbf24",
     detail: ["旅人档案暂未接入。", "这里将收藏路上的风景与坐标。"],
   },
   {
-    name: "小说爱好者", avatar: "📖", role: "阅读者 · READER",
+    name: "小说爱好者", slug: "reader", avatar: "📖", role: "阅读者 · READER",
     tagline: "在文字里，住进别人的世界。",
     tags: ["阅读", "小说"], accent: "#f472b6",
     detail: ["阅读书单暂未接入。", "这里将记录读过的小说与那些放不下的故事。"],
   },
   {
-    name: "桌游爱好者", avatar: "🎲", role: "玩家 · GAMER",
+    name: "桌游爱好者", slug: "gamer", avatar: "🎲", role: "玩家 · GAMER",
     tagline: "一桌一方天地，回合之间见真章。",
     tags: ["桌游", "策略"], accent: "#34d399",
     detail: ["桌游记录暂未接入。", "这里将记录玩过的桌游与那些难忘的局面。"],
   },
   {
-    name: "摇滚发烧迷", avatar: "🎸", role: "听众 · LISTENER",
+    name: "摇滚发烧迷", slug: "listener", avatar: "🎸", role: "听众 · LISTENER",
     tagline: "把音量拧大，让鼓点替我说话。",
     tags: ["摇滚", "音乐"], accent: "#ef4444",
     detail: ["音乐清单暂未接入。", "这里将收藏那些反复循环的摇滚现场与唱片。"],
   },
   {
-    name: "道系青年", avatar: "☯️", role: "修行者 · TAOIST",
+    name: "道系青年", slug: "taoist", avatar: "☯️", role: "修行者 · TAOIST",
     tagline: "道法自然，顺其自然，然后随心所欲。",
     tags: ["道家", "随缘"], accent: "#60a5fa",
     detail: ["道系档案暂未接入。", "这里将记录关于道家文化与生活态度的点滴。"],
@@ -153,8 +172,8 @@ export const achievementGroups: AchievementGroup[] = [
     name: "建造", subtitle: "把东西从没有变成有", icon: "🏗️",
     achievements: [
       { name: "赛博基建", description: "上线自己的编年史网站", icon: "🌐", done: true, date: "2026.12.01", tier: "legendary", detail: ["把这座霓虹编年史从零搭起来，是一枚值得点亮的徽章。"] },
-      { name: "推倒重来", description: "把整站拆掉重搭一次", icon: "♻️", done: false, tier: "bronze" },
       { name: "照片墙", description: "建立第一面照片墙", icon: "🖼️", done: true, tier: "silver" },
+      { name: "留言板", description: "上线访客留言板", icon: "💬", done: true, date: "2026.12.02", tier: "silver" },
     ],
   },
   {
@@ -163,14 +182,12 @@ export const achievementGroups: AchievementGroup[] = [
       { name: "百篇", description: "写满一百篇文字", icon: "📚", done: false, progress: "23 / 100", tier: "diamond" },
       { name: "开篇", description: "发表第一篇文章", icon: "📝", done: true, date: "2023.06.14", tier: "bronze" },
       { name: "桌游", description: "桌游", icon: "🎲", done: true, date: "2023.02.09", tier: "silver" },
-      { name: "一万行", description: "累计写下一万行代码", icon: "⌨️", done: false, progress: "6400 / 10000", tier: "silver" },
     ],
   },
   {
     name: "现场", subtitle: "真实发生过的相遇", icon: "🎤",
     achievements: [
-      { name: "登台", description: "完成第一场线下演出", icon: "🎤", done: false, tier: "diamond" },
-      { name: "回声", description: "收到第一条陌生人的留言", icon: "💬", done: true, date: "2025.02.14", tier: "silver" },
+      { name: "回声", description: "收到第一条陌生人的留言", icon: "💬", done: true, date: "2026.12.02", tier: "silver" },
       { name: "见面", description: "和网友在线下见一面", icon: "🤝", done: false, tier: "bronze" },
       { name: "手写", description: "把手写信收进档案馆", icon: "✉️", done: false, tier: "silver" },
     ],
@@ -185,19 +202,10 @@ export const achievementGroups: AchievementGroup[] = [
     ],
   },
   {
-    name: "隐藏", subtitle: "暂未解锁查看权限", icon: "🔒",
-    achievements: [
-      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false, tier: "bronze" },
-      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false, tier: "diamond" },
-      { name: "???", description: "暂未解锁查看权限", icon: "❔", done: false, tier: "legendary" },
-    ],
+    // 隐藏分组不再放置占位徽章，仅保留成就墙自动追加的「输入密钥」入口。
+    name: "隐藏", subtitle: "需密钥解锁查看", icon: "🔒",
+    achievements: [],
   },
-];
-
-// 奖杯架专属奖杯：只在奖杯架页面展示，不参与首页成就墙的分组与统计。
-export interface TrophyOnly extends Achievement { group: string; }
-export const extraTrophies: TrophyOnly[] = [
-  { name: "音乐发烧友", description: "网易云注册满1000天", icon: "🎧", done: true, tier: "silver", group: "音乐" },
 ];
 
 // ============ 隐藏成就（密钥解锁后展示）============
@@ -352,4 +360,7 @@ export const changelog: ChangeLog[] = [
   { date: "2026.12.02", tag: "内容", title: "新增「音乐发烧友」奖杯", desc: "奖杯架新增「音乐发烧友」，介绍「网易云注册满1000天」；仅在奖杯架展示，不改动首页成就墙分组。" },
   { date: "2026.12.02", tag: "音乐", title: "播放器改为手动触发", desc: "取消点页面别处续播与自动播放，仅点击右上角唱片播放 / 暂停；「更新日志」页面进入时自动播放，其他页面不自动播放。" },
   { date: "2026.12.02", tag: "视觉", title: "留言墙像素图标", desc: "随机噪点头像改为预设的未来风像素图案（机器人、星球、山月、城市、火箭等小物件与风景），按 seed 确定性分配并保留四套霓虹配色。" },
+  { date: "2026.12.02", tag: "内容", title: "成就墙精简与校准", desc: "删除「推倒重来」「登台」「一万行」及隐藏分组的三个 ??? 占位（仅保留密钥解锁入口）；「回声」解锁日期改为 2026.12.02；「建造」新增「留言板」成就，解锁于 2026.12.02。" },
+  { date: "2026.12.02", tag: "站点", title: "奖杯架与成就墙同步", desc: "奖杯架完全以首页成就墙数据为准生成，移除仅陈列于奖杯架的专属奖杯（音乐发烧友等），主页删掉的奖杯同步移除。" },
+  { date: "2026.12.02", tag: "交互", title: "身份卡牌独立档案页", desc: "七张身份卡由弹窗改为点击进入各自独立页面，每页含身份关键词、介绍、主要作品、时间轴、有关条目与附属条目等板块，并提供身份间互相切换的联动入口；未提供的内容留「暂未接入」占位。" },
 ];
